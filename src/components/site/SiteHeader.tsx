@@ -187,8 +187,8 @@ export function SiteHeader() {
               className="rb-nav-cta rb-cta-vermilion touch-target inline-flex items-center justify-center"
               onClick={() => setMoreOpen(false)}
             >
-              <ReportTabIcon className="w-5 h-5 text-white md:hidden" />
-              <span className="hidden md:inline">Report Pothole</span>
+              <ReportTabIcon className="rb-nav-cta-icon w-5 h-5 text-white" />
+              <span className="rb-nav-cta-label">Report Pothole</span>
             </Link>
           </div>
         </div>
