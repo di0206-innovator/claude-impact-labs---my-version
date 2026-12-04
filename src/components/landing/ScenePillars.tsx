@@ -47,7 +47,7 @@ export function ScenePillars() {
             {pillars.map((pillar, idx) => (
               <div
                 key={pillar.title}
-                className="rounded-xl border border-[#064E4B]/15 bg-white p-6 shadow-sm transition-all duration-300 hover:border-[#064E4B]/30 hover:shadow-md"
+                className="rounded-xl border border-[#064E4B]/15 bg-white p-6 shadow-sm transition-[transform,opacity,border-color] duration-300 hover:border-[#064E4B]/30 hover:shadow-md"
               >
                 <div className="flex items-center justify-between gap-4 mb-2">
                   <div className="flex items-center gap-2.5">
@@ -64,7 +64,7 @@ export function ScenePillars() {
                   {pillar.description}
                 </p>
                 <div className="text-xs font-mono font-medium text-[#064E4B]/80 flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#064E4B]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#064E4B]" aria-hidden="true" />
                   <span>{pillar.metric}</span>
                 </div>
               </div>
@@ -79,6 +79,7 @@ export function ScenePillars() {
                 viewBox="0 0 360 360"
                 className="absolute inset-0 h-full w-full animate-spin-extremely-slow pointer-events-none"
                 fill="none"
+                aria-hidden="true"
               >
                 <circle cx="180" cy="180" r="170" stroke="rgba(6, 78, 75, 0.15)" strokeWidth="1" strokeDasharray="4 6" />
                 <circle cx="180" cy="180" r="140" stroke="rgba(6, 78, 75, 0.2)" strokeWidth="1" />

@@ -24,7 +24,7 @@
   color: var(--ux4g-text-neutral-primary);
   text-decoration: none;
   box-shadow: var(--card-shadow);
-  transition: box-shadow 0.15s ease;
+  transition: border-color 150ms ease;
 }
 
 .rb-crank-row:hover {

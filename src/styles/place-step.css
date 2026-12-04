@@ -65,8 +65,10 @@
 .rb-search-clear {
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  min-width: 44px;
+  min-height: 44px;
   border: 0;
   border-radius: 999px;
   background: none;
@@ -114,7 +116,9 @@
 
 .rb-chip {
   flex: none;
-  min-height: 2.25rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   padding: 0 0.875rem;
   border: 1px solid var(--ux4g-border-color-neutral-subtle);
   border-radius: 999px;

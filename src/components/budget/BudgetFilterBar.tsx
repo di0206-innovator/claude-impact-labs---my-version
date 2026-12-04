@@ -48,14 +48,14 @@ export function BudgetFilterBar({ currentFilter, currentZone, currentSort }: Pro
               href={buildHref(f.id, currentZone, currentSort)}
               role="tab"
               aria-selected={active}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all touch-target inline-flex items-center ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors min-h-[44px] touch-target inline-flex items-center ${
                 active
                   ? "bg-[#064E4B] text-white shadow-xs border border-[#064E4B]"
                   : "bg-[var(--sheet)] text-[var(--mist)] hover:text-[var(--ink)] hover:bg-[var(--rule)] border border-[var(--rule)]"
               }`}
             >
               {active ? (
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--vermilion)] mr-1.5 inline-block" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--vermilion)] mr-1.5 inline-block" aria-hidden="true" />
               ) : null}
               {f.label}
             </Link>
@@ -65,32 +65,29 @@ export function BudgetFilterBar({ currentFilter, currentZone, currentSort }: Pro
 
       <div className="flex flex-wrap items-center gap-3">
         {/* Zone Filter */}
-        <div className="flex items-center gap-1 text-xs text-[var(--mist)]">
-          <label htmlFor="budget-zone-filter" className="sr-only">Zone</label>
-          <div className="flex items-center gap-1">
-            {zones.map((z) => {
-              const active = currentZone === z.id;
-              return (
-                <Link
-                  key={z.id}
-                  href={buildHref(currentFilter, z.id, currentSort)}
-                  className={`px-2 py-1 rounded text-[0.6875rem] font-medium transition-colors ${
-                    active
-                      ? "bg-[#064E4B] text-white font-semibold"
-                      : "text-[var(--mist)] hover:text-[var(--ink)]"
-                  }`}
-                >
-                  {z.label}
-                </Link>
-              );
-            })}
-          </div>
+        <div className="flex flex-wrap items-center gap-1 text-xs text-[var(--mist)]" role="group" aria-label="Zone filter">
+          {zones.map((z) => {
+            const active = currentZone === z.id;
+            return (
+              <Link
+                key={z.id}
+                href={buildHref(currentFilter, z.id, currentSort)}
+                className={`inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                  active
+                    ? "bg-[#064E4B] text-white font-semibold"
+                    : "text-[var(--mist)] hover:text-[var(--ink)] hover:bg-[var(--sheet)]"
+                }`}
+              >
+                {z.label}
+              </Link>
+            );
+          })}
         </div>
 
         <div className="w-[1px] h-4 bg-[var(--rule)] hidden sm:block" aria-hidden="true" />
 
         {/* Sort selector */}
-        <div className="flex items-center gap-1 text-xs">
+        <div className="flex flex-wrap items-center gap-1 text-xs" role="group" aria-label="Sort wards by">
           <span className="text-[var(--mist)] text-[0.6875rem]">Sort:</span>
           {sorts.map((s) => {
             const active = currentSort === s.id;
@@ -98,10 +95,10 @@ export function BudgetFilterBar({ currentFilter, currentZone, currentSort }: Pro
               <Link
                 key={s.id}
                 href={buildHref(currentFilter, currentZone, s.id)}
-                className={`px-2 py-1 rounded text-[0.6875rem] font-medium transition-colors ${
+                className={`inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                   active
                     ? "bg-[var(--mint-tint)] text-[#064E4B] font-semibold border border-[#064E4B]/20"
-                    : "text-[var(--mist)] hover:text-[var(--ink)]"
+                    : "text-[var(--mist)] hover:text-[var(--ink)] hover:bg-[var(--sheet)]"
                 }`}
               >
                 {s.label}

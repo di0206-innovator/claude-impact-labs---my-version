@@ -34,7 +34,7 @@ export function SiteFooter() {
         className="pointer-events-none absolute -bottom-16 -left-16 w-80 h-80 opacity-[0.07] text-white select-none"
         aria-hidden="true"
       >
-        <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" className="w-full h-full">
+        <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" className="w-full h-full" aria-hidden="true">
           <circle cx="100" cy="100" r="24" strokeWidth="1" />
           <circle cx="100" cy="100" r="48" strokeWidth="1" />
           <circle cx="100" cy="100" r="72" strokeWidth="1" strokeDasharray="3 3" />

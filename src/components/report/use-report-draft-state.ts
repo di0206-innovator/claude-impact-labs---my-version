@@ -165,19 +165,19 @@ export function useReportDraftState(initialIssueType?: IssueType) {
           setFormError(result.error);
         }
       } catch {
-        try {
-          const item = await enqueueReport(data);
-          setQueuedId(item.id);
-          if (typeof navigator !== "undefined" && !navigator.onLine) {
+        if (typeof navigator !== "undefined" && !navigator.onLine) {
+          try {
+            const item = await enqueueReport(data);
+            setQueuedId(item.id);
             setQueuedOffline(true);
-          } else {
+          } catch {
             focusAlert.current = true;
-            setFormError("Could not send your report. Your answers are still here, so try again.");
+            setFormError("Could not save report offline. Please try again.");
           }
-        } catch {
-          focusAlert.current = true;
-          setFormError("Could not send your report. Your answers are still here, so try again.");
+          return;
         }
+        focusAlert.current = true;
+        setFormError("Could not send your report. Your answers are still here, so try again.");
       }
     });
   }

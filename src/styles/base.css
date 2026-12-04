@@ -39,13 +39,16 @@
   [role="button"],
   .ux4g-btn,
   .rb-chip {
-    transition: transform 180ms var(--ease-spring), box-shadow 180ms var(--ease-spring);
+    transition: transform 160ms var(--ease-spring), opacity 160ms ease, background-color 160ms ease, border-color 160ms ease;
   }
 
   button:active,
   [role="button"]:active,
   .ux4g-btn:active,
-  .rb-chip:active,
+  .rb-chip:active {
+    transform: scale(0.97);
+  }
+
   .rb-stat-card:active,
   .rb-action-item:active {
     transform: scale(0.985);
@@ -81,6 +84,12 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -93,6 +102,23 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-    transform: none !important;
+  }
+
+  button:active,
+  [role="button"]:active,
+  .ux4g-btn:active,
+  .rb-chip:active,
+  .rb-stat-card:active,
+  .rb-action-item:active {
+    transform: none;
+  }
+
+  button,
+  [role="button"],
+  .ux4g-btn,
+  .rb-chip,
+  a {
+    transition-property: opacity, color, background-color, border-color;
+    transition-duration: 120ms !important;
   }
 }

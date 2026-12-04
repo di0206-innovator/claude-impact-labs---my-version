@@ -23,6 +23,7 @@
 .animate-spin-extremely-slow {
   animation: rb-spin-extremely-slow 120s linear infinite;
   transform-origin: center center;
+  will-change: transform;
 }
 
 /* Subtle pulse dot in vermilion */
@@ -38,7 +39,9 @@
 
 /* Reduced motion accessibility overrides */
 @media (prefers-reduced-motion: reduce) {
-  .animate-spin-extremely-slow {
+  .animate-spin-extremely-slow,
+  .rb-pulse-vermilion {
     animation: none !important;
+    will-change: auto;
   }
 }

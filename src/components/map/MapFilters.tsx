@@ -26,7 +26,16 @@ const CityMap = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="h-full w-full bg-paper" aria-hidden="true" />
+      <div
+        className="rb-map-loading rb-shimmer h-full w-full"
+        role="status"
+        aria-label="Loading interactive Mumbai road map"
+      >
+        <span className="rb-map-loading-pill">
+          <span className="rb-pulse-dot" aria-hidden="true" />
+          <span>Loading Mumbai road map…</span>
+        </span>
+      </div>
     ),
   },
 );

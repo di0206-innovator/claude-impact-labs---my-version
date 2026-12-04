@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { RoadExplorerFilterBar } from "@/components/passport/RoadExplorerFilterBar";
-import { getRoadExplorerStats, listRoadSummaries } from "@/lib/passport/roads";
+import { computeRoadExplorerStats, listRoadSummaries } from "@/lib/passport/roads";
 import { formatInr, formatInrShort } from "@/lib/rupee/format";
-import { getRupee } from "@/lib/rupee/index";
 import { wardSlug } from "@/lib/rupee/slug";
 
 export const dynamic = "force-dynamic";
+
+const PAGE_SIZE = 50;
 
 export const metadata: Metadata = {
   title: "Road Explorer — 291 Mumbai Roads & Reliability Passports",
@@ -15,30 +16,76 @@ export const metadata: Metadata = {
     "Explore all 291 road segments in Mumbai with complete work order histories, billed amounts, reopening rates, and audit flags.",
 };
 
-type PageProps = {
-  searchParams: Promise<{
-    ward?: string;
-    sort?: "billed_desc" | "orders_desc" | "reopen_desc" | "name_asc";
-    underDlp?: string;
-    hasFlags?: string;
-    q?: string;
-  }>;
+type RoadSearchParams = {
+  ward?: string;
+  sort?: "billed_desc" | "orders_desc" | "reopen_desc" | "name_asc";
+  underDlp?: string;
+  hasFlags?: string;
+  q?: string;
+  page?: string;
+  limit?: string;
 };
+
+type PageProps = {
+  searchParams: Promise<RoadSearchParams>;
+};
+
+function buildRoadsHref(
+  params: RoadSearchParams,
+  overrides: { page?: number; limit?: string | null },
+): string {
+  const sp = new URLSearchParams();
+  if (params.q) sp.set("q", params.q);
+  if (params.ward) sp.set("ward", params.ward);
+  if (params.sort) sp.set("sort", params.sort);
+  if (params.underDlp) sp.set("underDlp", params.underDlp);
+  if (params.hasFlags) sp.set("hasFlags", params.hasFlags);
+  const nextLimit = overrides.limit === undefined ? params.limit : overrides.limit;
+  if (nextLimit) sp.set("limit", nextLimit);
+  if (overrides.page && overrides.page > 1 && nextLimit !== "all") {
+    sp.set("page", String(overrides.page));
+  }
+  const qs = sp.toString();
+  return qs ? `/roads?${qs}` : "/roads";
+}
 
 export default async function RoadExplorerPage({ searchParams }: PageProps) {
   const params = await searchParams;
-  const { ds } = getRupee();
-  const stats = getRoadExplorerStats();
+  const allRoads = listRoadSummaries();
+  const stats = computeRoadExplorerStats(allRoads);
+  const allWards = Array.from(new Set(allRoads.map((r) => r.ward))).sort();
 
-  const roads = listRoadSummaries({
-    ward: params.ward,
-    sortBy: params.sort,
-    underDlp: params.underDlp === "true" ? true : undefined,
-    hasFlags: params.hasFlags === "true" ? true : undefined,
-    query: params.q,
-  });
+  const hasFilterOrSort = Boolean(
+    params.ward ||
+      (params.sort && params.sort !== "billed_desc") ||
+      params.underDlp === "true" ||
+      params.hasFlags === "true" ||
+      params.q?.trim(),
+  );
 
-  const allWards = Array.from(new Set(ds.roads.map((r) => r.ward))).sort();
+  const roads = hasFilterOrSort
+    ? listRoadSummaries({
+        ward: params.ward,
+        sortBy: params.sort,
+        underDlp: params.underDlp === "true" ? true : undefined,
+        hasFlags: params.hasFlags === "true" ? true : undefined,
+        query: params.q,
+      })
+    : allRoads;
+
+  const showAll = params.limit === "all";
+  const totalRoads = roads.length;
+  const totalPages = showAll ? 1 : Math.max(1, Math.ceil(totalRoads / PAGE_SIZE));
+  const parsedPage = Number.parseInt(params.page ?? "1", 10);
+  const currentPage = Number.isFinite(parsedPage) && parsedPage >= 1 ? Math.min(parsedPage, totalPages) : 1;
+  const startIndex = showAll ? 0 : (currentPage - 1) * PAGE_SIZE;
+  const visibleRoads = showAll ? roads : roads.slice(startIndex, startIndex + PAGE_SIZE);
+  const countSummary =
+    totalRoads === 0
+      ? "Showing 0 road segments"
+      : showAll
+        ? `Showing all ${totalRoads} road segment${totalRoads === 1 ? "" : "s"}`
+        : `Showing ${startIndex + 1}–${startIndex + visibleRoads.length} of ${totalRoads} road segment${totalRoads === 1 ? "" : "s"} (Page ${currentPage} of ${totalPages})`;
 
   return (
     <article className="shell rb-page py-6 sm:py-10 space-y-8 rb-motion-fade-in">
@@ -121,10 +168,18 @@ export default async function RoadExplorerPage({ searchParams }: PageProps) {
       />
 
       <section aria-labelledby="roads-table-heading" className="space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="roads-table-heading" className="text-xs font-semibold text-[var(--mist)] uppercase tracking-wider">
-            Showing {roads.length} road segment{roads.length === 1 ? "" : "s"}
+            {countSummary}
           </h2>
+          {totalRoads > PAGE_SIZE && (
+            <Link
+              href={buildRoadsHref(params, { page: 1, limit: showAll ? null : "all" })}
+              className="ux4g-btn ux4g-btn-s ux4g-btn-outline-primary touch-target inline-flex items-center text-xs"
+            >
+              {showAll ? `Paginate (${PAGE_SIZE}/page)` : `Show all (${totalRoads})`}
+            </Link>
+          )}
         </div>
 
         <div className="rb-table-wrap">
@@ -142,51 +197,87 @@ export default async function RoadExplorerPage({ searchParams }: PageProps) {
               </tr>
             </thead>
             <tbody>
-              {roads.map((road) => (
-                <tr key={road.id} className="hover:bg-[var(--sheet)] transition-colors">
-                  <td>
-                    <div className="font-semibold text-[var(--ink)]">{road.name}</div>
-                    <div className="text-xs text-[var(--mist)] font-mono">{road.id}, {road.surface}</div>
-                  </td>
-                  <td>
-                    <Link href={`/wards/${wardSlug(road.ward)}`} className="text-xs font-semibold text-[var(--teal-deep)] hover:underline">
-                      Ward {road.ward}
-                    </Link>
-                  </td>
-                  <td className="text-xs text-[var(--mist)]">{road.roadType}</td>
-                  <td className="text-right font-mono text-xs font-semibold text-[var(--ink)]">
-                    {formatInr(road.totalBilledInr)}
-                  </td>
-                  <td className="text-right text-xs text-[var(--mist)]">{road.orderCount}</td>
-                  <td className="text-right text-xs">
-                    <span className={road.reopenRate >= 0.25 ? "text-[var(--failed-ink)] font-bold" : "text-[var(--ink)]"}>
-                      {Math.round(road.reopenRate * 100)}%
-                    </span>
-                  </td>
-                  <td>
-                    {road.status === "flagged" ? (
-                      <span className="rb-chip rb-chip-flagged text-[0.625rem]">Flagged</span>
-                    ) : road.status === "high_risk" ? (
-                      <span className="rb-chip rb-chip-failed text-[0.625rem]">High Risk</span>
-                    ) : road.status === "under_review" ? (
-                      <span className="rb-chip rb-chip-neutral text-[0.625rem]">Review</span>
-                    ) : (
-                      <span className="rb-chip rb-chip-held text-[0.625rem]">Held</span>
-                    )}
-                  </td>
-                  <td className="text-right">
-                    <Link
-                      href={`/roads/${road.id}`}
-                      className="ux4g-btn ux4g-btn-s ux4g-btn-outline-primary touch-target text-xs inline-flex items-center"
-                    >
-                      View Passport
-                    </Link>
+              {visibleRoads.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="py-8 text-center text-sm text-[var(--mist)]">
+                    No road segments match the active filters.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                visibleRoads.map((road) => (
+                  <tr key={road.id} className="hover:bg-[var(--sheet)] transition-colors">
+                    <td>
+                      <div className="font-semibold text-[var(--ink)]">{road.name}</div>
+                      <div className="text-xs text-[var(--mist)] font-mono">{road.id}, {road.surface}</div>
+                    </td>
+                    <td>
+                      <Link href={`/wards/${wardSlug(road.ward)}`} className="text-xs font-semibold text-[var(--teal-deep)] hover:underline">
+                        Ward {road.ward}
+                      </Link>
+                    </td>
+                    <td className="text-xs text-[var(--mist)]">{road.roadType}</td>
+                    <td className="text-right font-mono text-xs font-semibold text-[var(--ink)]">
+                      {formatInr(road.totalBilledInr)}
+                    </td>
+                    <td className="text-right text-xs text-[var(--mist)]">{road.orderCount}</td>
+                    <td className="text-right text-xs">
+                      <span className={road.reopenRate >= 0.25 ? "text-[var(--failed-ink)] font-bold" : "text-[var(--ink)]"}>
+                        {Math.round(road.reopenRate * 100)}%
+                      </span>
+                    </td>
+                    <td>
+                      {road.status === "flagged" ? (
+                        <span className="rb-chip rb-chip-flagged text-[0.625rem]">Flagged</span>
+                      ) : road.status === "high_risk" ? (
+                        <span className="rb-chip rb-chip-failed text-[0.625rem]">High Risk</span>
+                      ) : road.status === "under_review" ? (
+                        <span className="rb-chip rb-chip-neutral text-[0.625rem]">Review</span>
+                      ) : (
+                        <span className="rb-chip rb-chip-held text-[0.625rem]">Held</span>
+                      )}
+                    </td>
+                    <td className="text-right">
+                      <Link
+                        href={`/roads/${road.id}`}
+                        className="ux4g-btn ux4g-btn-s ux4g-btn-outline-primary touch-target text-xs inline-flex items-center"
+                      >
+                        View Passport
+                      </Link>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
+
+        {totalRoads > PAGE_SIZE && !showAll && (
+          <nav aria-label="Road list pagination" className="flex flex-wrap items-center justify-between gap-3 pt-2">
+            {currentPage > 1 ? (
+              <Link
+                href={buildRoadsHref(params, { page: currentPage - 1 })}
+                className="ux4g-btn ux4g-btn-s ux4g-btn-outline-primary touch-target inline-flex items-center text-xs"
+              >
+                ← Previous
+              </Link>
+            ) : (
+              <span className="text-xs text-[var(--mist)] px-2">First page</span>
+            )}
+            <span className="text-xs font-mono text-[var(--mist)]">
+              Page {currentPage} of {totalPages}
+            </span>
+            {currentPage < totalPages ? (
+              <Link
+                href={buildRoadsHref(params, { page: currentPage + 1 })}
+                className="ux4g-btn ux4g-btn-s ux4g-btn-outline-primary touch-target inline-flex items-center text-xs"
+              >
+                Next →
+              </Link>
+            ) : (
+              <span className="text-xs text-[var(--mist)] px-2">Last page</span>
+            )}
+          </nav>
+        )}
       </section>
     </article>
   );

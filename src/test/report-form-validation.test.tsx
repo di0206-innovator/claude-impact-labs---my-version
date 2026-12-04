@@ -71,6 +71,7 @@ async function goToReview(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("button", { name: "Hindmata" }));
   // Confirm location confirms the pin and advances to Check in one tap.
   await user.click(screen.getByRole("button", { name: "Confirm location" }));
+  await screen.findByRole("heading", { name: /check your report/i });
 }
 
 function confirmedField(): HTMLInputElement {

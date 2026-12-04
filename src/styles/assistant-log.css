@@ -1,6 +1,7 @@
 /* Hallmark · theme: civic-intelligence · genre: modern-minimal · floor: verified */
 /* The conversation: questions, answers, the wait, and the docked composer. */
 
+@layer components {
 .rb-chat-live {
   display: flex;
   flex-direction: column;
@@ -171,15 +172,6 @@
 .rb-chat-dots > span:nth-child(2) { animation-delay: 0.15s; }
 .rb-chat-dots > span:nth-child(3) { animation-delay: 0.3s; }
 
-@keyframes rb-chat-dot {
-  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
-  40% { opacity: 1; transform: translateY(-3px); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rb-chat-dots > span { animation: none; opacity: 0.6; }
-}
-
 .rb-chat-error {
   display: flex;
   flex-wrap: wrap;
@@ -253,4 +245,14 @@
 .rb-chat-log a:active,
 .rb-chat-log button:active {
   transform: scale(0.985);
+}
+}
+
+@keyframes rb-chat-dot {
+  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-chat-dots > span { animation: none; opacity: 0.6; }
 }

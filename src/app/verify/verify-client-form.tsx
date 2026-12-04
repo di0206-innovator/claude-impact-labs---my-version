@@ -58,9 +58,12 @@ export function VerifyClientForm({
   if (submitted) {
     const obsLabel = OBS_LABELS[submittedObs] ?? submittedObs;
     return (
-      <div className="p-6 sm:p-8 rounded-xl border border-[var(--held-border)] bg-[var(--held-bg)] space-y-4 shadow-sm rb-glass-card">
+      <div
+        role="status"
+        className="p-6 sm:p-8 rounded-xl border border-[var(--held-border)] bg-[var(--held-bg)] space-y-4 shadow-sm rb-glass-card"
+      >
         <div className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-[var(--held)]" />
+          <span className="w-2.5 h-2.5 rounded-full bg-[var(--held)]" aria-hidden="true" />
           <h2 className="ux4g-heading-s-strong text-[var(--held-ink)]">Observation Recorded</h2>
         </div>
         <p className="text-xs text-[var(--ink)]">
@@ -104,7 +107,10 @@ export function VerifyClientForm({
       className="p-6 sm:p-8 rounded-xl border border-[var(--rule)] bg-[var(--card)] shadow-sm rb-glass-card space-y-6"
     >
       {errorMessage ? (
-        <div className="p-3.5 rounded-lg bg-[var(--failed-bg)] border border-[var(--failed-border)] text-xs text-[var(--failed-ink)] font-semibold">
+        <div
+          role="alert"
+          className="p-3.5 rounded-lg bg-[var(--failed-bg)] border border-[var(--failed-border)] text-xs text-[var(--failed-ink)] font-semibold"
+        >
           {errorMessage}
         </div>
       ) : null}
@@ -172,7 +178,7 @@ export function VerifyClientForm({
       <button
         type="submit"
         disabled={isPending}
-        className="w-full py-2.5 px-4 rounded-lg bg-[var(--vermilion)] hover:bg-[#d04b39] text-white text-sm font-semibold tracking-wide shadow-sm transition-all transform active:scale-[0.99] touch-target flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+        className="w-full py-2.5 px-4 rounded-lg bg-[var(--vermilion)] hover:bg-[#d04b39] text-white text-sm font-semibold tracking-wide shadow-sm transition-[transform,background-color,opacity] active:scale-[0.99] touch-target flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
       >
         {isPending ? "Submitting Observation..." : "Submit Citizen Verification"}
       </button>

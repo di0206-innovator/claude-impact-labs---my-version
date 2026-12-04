@@ -1,17 +1,23 @@
 import type { AuditFlag, LatLng, NextRupeeItem, Road } from "./types";
-import type {
-  Accident,
-  Complaint,
-  Dataset,
-  Facility,
-  FloodHotspot,
-  Traffic,
-} from "./load";
+import type { Accident, Complaint, Dataset, Facility, FloodHotspot, Traffic } from "./load";
 
 const ROAD_CAUSE = /pothole|waterlogged|uneven|open chamber/i;
 const WEIGHTS = { open: 25, reopened: 20, accidents: 15, flood: 15, traffic: 10, facilities: 15 };
-
 type Candidate = { text: string; weight: number };
+type MethodSuggestion = { method: string; reopenRate: number; estCostInr: number };
+type PreparedNextRupee = {
+  trafficByRoad: Map<string, Traffic>;
+  accidentsByRoad: Map<string, Accident[]>;
+  facilitiesByRoad: Map<string, Facility[]>;
+  reopenedByRoad: Map<string, number>;
+  openUnlinked: Complaint[];
+  maxPeak: number;
+  dominantWorkTypeByRoad: Map<string, string>;
+  suggestionByWorkType: Map<string, MethodSuggestion>;
+  wardLocalities: Map<string, Set<string>>;
+};
+
+const preparedCache = new WeakMap<Dataset, PreparedNextRupee>();
 
 /** Distance in metres from a point to a line segment, using a local flat-Earth frame. */
 function distToSegment(lat: number, lng: number, a: LatLng, b: LatLng): number {
@@ -39,49 +45,90 @@ function median(values: number[]): number {
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
-function norm(value: number, max: number): number {
-  return value / Math.max(1, max);
+const norm = (value: number, max: number) => value / Math.max(1, max);
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+function pushBucket<T>(map: Map<string, T[]>, key: string, item: T) {
+  const list = map.get(key) ?? [];
+  list.push(item);
+  map.set(key, list);
 }
 
-function plural(n: number, word: string): string {
-  return `${n} ${word}${n === 1 ? "" : "s"}`;
-}
+function prepareDataset(ds: Dataset): PreparedNextRupee {
+  const cached = preparedCache.get(ds);
+  if (cached) return cached;
 
-function dominantWorkType(ds: Dataset, roadId: string): string {
-  const counts = new Map<string, number>();
-  for (const order of ds.workOrders) {
-    if (order.roadId === roadId) counts.set(order.workType, (counts.get(order.workType) ?? 0) + 1);
+  const trafficByRoad = new Map<string, Traffic>(ds.traffic.map((t) => [t.roadId, t]));
+  const accidentsByRoad = new Map<string, Accident[]>();
+  for (const a of ds.accidents) pushBucket(accidentsByRoad, a.roadId, a);
+  const facilitiesByRoad = new Map<string, Facility[]>();
+  for (const f of ds.facilities) pushBucket(facilitiesByRoad, f.ambulanceEntryRoad, f);
+
+  const linkedIds = new Set<string>();
+  const reopenedByRoad = new Map<string, number>();
+  const workTypeCountsByRoad = new Map<string, Map<string, number>>();
+  const ordersByWorkType = new Map<string, typeof ds.workOrders>();
+  const areasByMethod = new Map<string, number[]>();
+
+  for (const o of ds.workOrders) {
+    for (const cid of o.complaintIds) linkedIds.add(cid);
+    if (o.reopened) reopenedByRoad.set(o.roadId, (reopenedByRoad.get(o.roadId) ?? 0) + 1);
+    const counts = workTypeCountsByRoad.get(o.roadId) ?? new Map<string, number>();
+    counts.set(o.workType, (counts.get(o.workType) ?? 0) + 1);
+    workTypeCountsByRoad.set(o.roadId, counts);
+    pushBucket(ordersByWorkType, o.workType, o);
+    pushBucket(areasByMethod, o.method, o.areaSqm);
   }
-  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? "Pothole";
-}
 
-function methodSuggestion(ds: Dataset, roadId: string): { method: string; reopenRate: number; estCostInr: number } {
-  const workType = dominantWorkType(ds, roadId);
-  const relevant = ds.workOrders.filter((o) => o.workType === workType);
-  const byMethod = new Map<string, typeof relevant>();
-  for (const order of relevant) {
-    const bucket = byMethod.get(order.method) ?? [];
-    bucket.push(order);
-    byMethod.set(order.method, bucket);
+  const dominantWorkTypeByRoad = new Map<string, string>();
+  for (const [roadId, counts] of workTypeCountsByRoad.entries()) {
+    const top = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0];
+    if (top) dominantWorkTypeByRoad.set(roadId, top);
   }
-  const score = (list: typeof relevant) => ({
-    reopenRate: list.filter((o) => o.reopened).length / list.length,
-    orders: list.length,
-  });
-  const eligible = [...byMethod.entries()].map(([method, list]) => ({ method, ...score(list) }));
-  const established = eligible.filter((m) => m.orders >= 10);
-  const pool = established.length ? established : eligible;
-  const chosen = pool.sort((a, b) => a.reopenRate - b.reopenRate || b.orders - a.orders)[0];
-  const method = chosen?.method ?? "Cold mix patch";
 
-  const entry = ds.rateCard.find((r) => r.method === method);
-  const methodOrders = ds.workOrders.filter((o) => o.method === method);
-  const estCostInr = entry
-    ? Math.round(entry.unit === "per sqm"
-        ? entry.rateInr * median(methodOrders.map((o) => o.areaSqm))
-        : entry.rateInr)
-    : 0;
-  return { method, reopenRate: chosen?.reopenRate ?? 0, estCostInr };
+  const rateByMethod = new Map(ds.rateCard.map((r) => [r.method, r]));
+  const suggestionByWorkType = new Map<string, MethodSuggestion>();
+  const computeSuggestion = (workType: string): MethodSuggestion => {
+    const byMethod = new Map<string, typeof ds.workOrders>();
+    for (const order of ordersByWorkType.get(workType) ?? []) pushBucket(byMethod, order.method, order);
+    const eligible = [...byMethod.entries()].map(([method, list]) => ({
+      method,
+      reopenRate: list.filter((o) => o.reopened).length / list.length,
+      orders: list.length,
+    }));
+    const established = eligible.filter((m) => m.orders >= 10);
+    const chosen = (established.length ? established : eligible).sort(
+      (a, b) => a.reopenRate - b.reopenRate || b.orders - a.orders,
+    )[0];
+    const method = chosen?.method ?? "Cold mix patch";
+    const entry = rateByMethod.get(method);
+    const estCostInr = entry
+      ? Math.round(entry.unit === "per sqm" ? entry.rateInr * median(areasByMethod.get(method) ?? []) : entry.rateInr)
+      : 0;
+    return { method, reopenRate: chosen?.reopenRate ?? 0, estCostInr };
+  };
+  for (const workType of ordersByWorkType.keys()) suggestionByWorkType.set(workType, computeSuggestion(workType));
+  if (!suggestionByWorkType.has("Pothole")) suggestionByWorkType.set("Pothole", computeSuggestion("Pothole"));
+
+  const openUnlinked = ds.complaints.filter(
+    (c) => !linkedIds.has(c.id) && (c.status === "Open" || c.status === "In Progress"),
+  );
+  const wardLocalities = new Map<string, Set<string>>(
+    ds.wards.map((w) => [w.code, new Set(w.localities.map((l) => l.toLowerCase()))]),
+  );
+  const prepared: PreparedNextRupee = {
+    trafficByRoad,
+    accidentsByRoad,
+    facilitiesByRoad,
+    reopenedByRoad,
+    openUnlinked,
+    maxPeak: Math.max(1, ...ds.traffic.map((t) => t.peakHourVehicles)),
+    dominantWorkTypeByRoad,
+    suggestionByWorkType,
+    wardLocalities,
+  };
+  preparedCache.set(ds, prepared);
+  return prepared;
 }
 
 /** Rank the roads of one ward by how urgently the next rupee should reach them. */
@@ -92,48 +139,39 @@ export function nextRupee(
   limit = 10,
 ): NextRupeeItem[] {
   const roads = ds.roads.filter((r) => r.ward === wardCode);
+  if (!roads.length) return [];
+
   const flagsByRoad = new Map<string, number>();
   for (const f of flags) {
     if (f.ward === wardCode) flagsByRoad.set(f.roadId, (flagsByRoad.get(f.roadId) ?? 0) + 1);
   }
-  if (!roads.length) return [];
 
-  const trafficByRoad = new Map<string, Traffic>(ds.traffic.map((t) => [t.roadId, t]));
-  const accidentsByRoad = new Map<string, Accident[]>();
-  for (const a of ds.accidents) {
-    const bucket = accidentsByRoad.get(a.roadId) ?? [];
-    bucket.push(a);
-    accidentsByRoad.set(a.roadId, bucket);
-  }
-  const facilitiesByRoad = new Map<string, Facility[]>();
-  for (const f of ds.facilities) {
-    const bucket = facilitiesByRoad.get(f.ambulanceEntryRoad) ?? [];
-    bucket.push(f);
-    facilitiesByRoad.set(f.ambulanceEntryRoad, bucket);
-  }
-  const reopenedByRoad = new Map<string, number>();
-  for (const o of ds.workOrders) {
-    if (o.reopened) reopenedByRoad.set(o.roadId, (reopenedByRoad.get(o.roadId) ?? 0) + 1);
-  }
+  const prep = prepareDataset(ds);
+  const { trafficByRoad, accidentsByRoad, facilitiesByRoad, reopenedByRoad, maxPeak } = prep;
+  const wardLocalitySet = prep.wardLocalities.get(wardCode);
+  const roadMatchers = roads
+    .filter((r) => r.name.length >= 4)
+    .map((r) => ({ road: r, nameLower: r.name.toLowerCase() }))
+    .sort((a, b) => b.nameLower.length - a.nameLower.length || a.road.id.localeCompare(b.road.id));
 
-  const linkedIds = new Set(ds.workOrders.flatMap((o) => o.complaintIds));
   const openByRoad = new Map<string, Complaint[]>();
-  for (const c of ds.complaints) {
-    if (linkedIds.has(c.id) || c.lat == null || c.lng == null) continue;
-    if (c.status !== "Open" && c.status !== "In Progress") continue;
-    let best: { road: Road; distance: number } | null = null;
-    for (const r of roads) {
-      const distance = distToSegment(c.lat, c.lng, r.start, r.end);
-      if (distance <= 300 && (!best || distance < best.distance)) best = { road: r, distance };
+  for (const c of prep.openUnlinked) {
+    let matchedRoad: Road | null = null;
+    if (c.lat != null && c.lng != null) {
+      let bestDist = Infinity;
+      for (const r of roads) {
+        const distance = distToSegment(c.lat, c.lng, r.start, r.end);
+        if (distance <= 300 && distance < bestDist) {
+          bestDist = distance;
+          matchedRoad = r;
+        }
+      }
+    } else if (c.ward === wardCode || (!c.ward && wardLocalitySet?.has(c.locality.toLowerCase()))) {
+      const hay = `${c.locality} ${c.description}`.toLowerCase();
+      matchedRoad = roadMatchers.find((m) => hay.includes(m.nameLower))?.road ?? null;
     }
-    if (best) {
-      const bucket = openByRoad.get(best.road.id) ?? [];
-      bucket.push(c);
-      openByRoad.set(best.road.id, bucket);
-    }
+    if (matchedRoad) pushBucket(openByRoad, matchedRoad.id, c);
   }
-
-  const maxPeak = Math.max(1, ...ds.traffic.map((t) => t.peakHourVehicles));
   const roadsWithFlood = roads.map((r) => ({
     r,
     flood: ds.floodHotspots
@@ -213,7 +251,12 @@ export function nextRupee(
       });
     }
 
-    const suggestion = methodSuggestion(ds, r.id);
+    const dominantType = prep.dominantWorkTypeByRoad.get(r.id) ?? "Pothole";
+    const suggestion = prep.suggestionByWorkType.get(dominantType) ?? {
+      method: "Cold mix patch",
+      reopenRate: 0,
+      estCostInr: 0,
+    };
     return {
       rank: 0,
       roadId: r.id,
@@ -232,9 +275,10 @@ export function nextRupee(
     };
   });
 
+  const safeLimit = Number.isFinite(limit) ? Math.max(0, Math.floor(limit)) : 0;
   return items
     .sort((a, b) => b.score - a.score || a.roadId.localeCompare(b.roadId))
-    .slice(0, limit)
+    .slice(0, safeLimit)
     .map((item, i) => ({ ...item, rank: i + 1 }));
 }
 

@@ -25,6 +25,7 @@ export function SceneHero({
           className="h-[140%] w-[140%] max-w-none animate-spin-extremely-slow"
           fill="none"
           stroke="currentColor"
+          aria-hidden="true"
         >
           <circle cx="500" cy="500" r="160" stroke="rgba(221, 244, 241, 0.12)" strokeWidth="1.5" strokeDasharray="6 6" />
           <circle cx="500" cy="500" r="260" stroke="rgba(255, 255, 255, 0.1)" strokeWidth="1" />
@@ -36,7 +37,7 @@ export function SceneHero({
       </div>
 
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl">
+        <div className="max-w-3xl rb-hero-enter">
           {/* Eyebrow badge */}
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-medium tracking-wide uppercase text-[#DDF4F1] backdrop-blur-md">
             <span className="rb-pulse-vermilion" aria-hidden="true" />
@@ -57,24 +58,25 @@ export function SceneHero({
           <div className="flex flex-wrap items-center gap-4 mb-14">
             <Link
               href="/report"
-              className="inline-flex items-center justify-center rounded-full bg-[#E85D4A] px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#E85D4A]/25 transition-all hover:bg-[#d84e3b] hover:shadow-xl active:scale-95"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#E85D4A] px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#E85D4A]/25 transition-[transform,background-color] duration-200 hover:bg-[#d84e3b] hover:-translate-y-0.5 active:scale-95"
             >
               Report a Pothole
             </Link>
             <Link
               href="/wards"
-              className="inline-flex items-center justify-center rounded-full border border-white/30 bg-white/5 px-7 py-3.5 text-sm font-medium text-white backdrop-blur-sm transition-all hover:bg-white/15 hover:border-white/50 active:scale-95"
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-white/30 bg-white/5 px-7 py-3.5 text-sm font-medium text-white backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 hover:bg-white/15 hover:border-white/50 active:scale-95"
             >
-              Inspect Your Ward →
+              <span>Inspect Your Ward</span>
+              <span className="rb-nudge-arrow" aria-hidden="true">→</span>
             </Link>
           </div>
         </div>
 
         {/* Live dataset headline bar */}
-        <div className="rounded-xl border border-white/15 bg-white/10 p-4 sm:p-5 backdrop-blur-md">
+        <div className="rounded-xl border border-white/15 bg-white/10 p-4 sm:p-5 backdrop-blur-md rb-motion-fade-in">
           <div className="flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm">
             <div className="flex items-center gap-2 font-mono text-[#DDF4F1]">
-              <span className="h-2 w-2 rounded-full bg-[#E85D4A]" />
+              <span className="h-2 w-2 rounded-full bg-[#E85D4A]" aria-hidden="true" />
               <span className="tracking-wider uppercase font-semibold">Live Audited Dataset</span>
             </div>
             <div className="flex flex-wrap items-center gap-4 sm:gap-8 font-mono text-white">

@@ -34,7 +34,13 @@ export function SceneMetrics({
               <span className="text-[#4A6361]">IRC:37-2018 Standard</span>
             </div>
 
-            <svg viewBox="0 0 540 220" className="w-full h-auto" fill="none">
+            <svg
+              viewBox="0 0 540 220"
+              className="w-full h-auto"
+              fill="none"
+              role="img"
+              aria-label="Pavement structural cross-section showing 40mm Bituminous Concrete Surface Course (DLP Monitored), 50mm Dense Bituminous Macadam Binder (Rate-Card Verified), 250mm Wet Mix Macadam Base Course, and 150mm Granular Sub-Base Drainage Layer linked to the forensic rupee audit trail."
+            >
               {/* Layer 1: Wear Course */}
               <rect x="10" y="20" width="520" height="35" rx="4" fill="#1D272D" />
               <text x="25" y="42" fill="#FFFFFF" fontSize="11" fontFamily="var(--font-mono)" fontWeight="600">

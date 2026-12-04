@@ -75,7 +75,7 @@ export default async function VerifyPage({ searchParams }: PageProps) {
                 <Link
                   key={s.id}
                   href={`/verify?id=${s.id}`}
-                  className="rb-chip rb-chip-neutral hover:border-[var(--teal-deep)] hover:text-[var(--teal-deep)] transition-colors"
+                  className="rb-chip rb-chip-neutral min-h-[44px] px-3.5 py-2 hover:border-[var(--teal-deep)] hover:text-[var(--teal-deep)] transition-colors"
                 >
                   {s.label}
                 </Link>

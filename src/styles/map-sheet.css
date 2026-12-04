@@ -51,14 +51,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rb-sheet { transition: none !important; }
+  .rb-sheet { transition: opacity 150ms ease !important; }
 }
 
 .rb-sheet-handle {
   display: grid;
   place-items: center;
   flex: none;
-  height: 1.5rem;
+  min-height: 2.75rem;
+  height: 2.75rem;
   border: 0;
   background: none;
   cursor: pointer;

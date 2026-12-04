@@ -1,14 +1,46 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import { useEffect, useLayoutEffect, type ComponentProps } from "react";
+
 import { GovProgress } from "@/components/gov/GovProgress";
 import { ReportFormFooter } from "@/components/report/ReportFormFooter";
 import { ReportPhotoField } from "@/components/report/ReportPhotoField";
-import { ReportReview } from "@/components/report/ReportReview";
 import type { SummarySection } from "@/components/report/ReportSummary";
-import { SubmittedPanel } from "@/components/report/SubmittedPanel";
 import { STEP, STEP_LABELS, TapAnswerSteps } from "@/components/report/TapAnswerSteps";
 import { useReportDraftState } from "@/components/report/use-report-draft-state";
 import type { IssueType } from "@/lib/types";
+
+const ReportReview = dynamic(
+  () =>
+    import("@/components/report/ReportReview").then((mod) => {
+      const Inner = mod.ReportReview;
+      return function DynamicReportReview(props: ComponentProps<typeof Inner>) {
+        useLayoutEffect(() => {
+          document.getElementById("report-step-heading")?.focus();
+        }, []);
+        return <Inner {...props} />;
+      };
+    }),
+  {
+    loading: () => (
+      <div role="status" aria-live="polite" className="rb-step py-6 text-sm text-[var(--mist)]">
+        Loading report summary…
+      </div>
+    ),
+  },
+);
+
+const SubmittedPanel = dynamic(
+  () => import("@/components/report/SubmittedPanel").then((mod) => mod.SubmittedPanel),
+  {
+    loading: () => (
+      <div role="status" aria-live="polite" className="rb-step py-6 text-sm text-[var(--mist)]">
+        Preparing confirmation…
+      </div>
+    ),
+  },
+);
 
 /**
  * Photo first: the evidence is already in their hand. Then one question per
@@ -61,12 +93,21 @@ export function ReportDraft({
     onSubmit,
   } = useReportDraftState(initialIssueType);
 
+  useEffect(() => {
+    if (step === STEP.note || step === STEP.place) {
+      void import("@/components/report/ReportReview");
+    }
+  }, [step]);
+
   if (queuedOffline && answers) {
     return (
-      <div className="p-6 sm:p-8 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-bg)] space-y-4 shadow-sm rb-glass-card max-w-xl mx-auto my-8">
+      <div
+        role="status"
+        className="p-6 sm:p-8 rounded-xl border border-[var(--flagged-border)] bg-[var(--flagged-bg)] space-y-4 shadow-sm rb-glass-card max-w-xl mx-auto my-8"
+      >
         <div className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-[var(--gold)]" />
-          <h2 className="ux4g-heading-s-strong text-[var(--gold-ink)]">Report Buffered Offline</h2>
+          <span className="w-2.5 h-2.5 rounded-full bg-[var(--flagged)]" aria-hidden="true" />
+          <h2 className="ux4g-heading-s-strong text-[var(--flagged-ink)]">Report Buffered Offline</h2>
         </div>
         <p className="text-xs text-[var(--ink)] leading-relaxed">
           Your report has been secured in browser storage ({queuedId}). When your connection is restored, it will automatically transmit to Rastabaaz.

@@ -1,0 +1,206 @@
+/* Hallmark · theme: civic-intelligence · genre: swiss-editorial · floor: verified */
+/*
+ * 60fps compositor-only transitions, GPU shimmer skeletons, drawer entrances,
+ * arrow nudges, table row polish, and tiered reduced-motion overrides.
+ */
+
+@layer components {
+  /* GPU-composited shimmer for route and map skeletons (transform only) */
+  .rb-shimmer {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--mint-tint);
+  }
+
+  .rb-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgb(255 255 255 / 0.6) 50%,
+      transparent 100%
+    );
+    animation: rb-shimmer-slide 1.35s var(--ease-soft) infinite;
+    pointer-events: none;
+  }
+
+  .rb-shimmer-dark {
+    position: relative;
+    overflow: hidden;
+    background-color: rgb(255 255 255 / 0.14);
+  }
+
+  .rb-shimmer-dark::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgb(255 255 255 / 0.22) 50%,
+      transparent 100%
+    );
+    animation: rb-shimmer-slide 1.35s var(--ease-soft) infinite;
+    pointer-events: none;
+  }
+
+  /* Accessible dynamic map loading placeholder */
+  .rb-map-loading {
+    position: relative;
+    display: grid;
+    place-items: center;
+    background-color: var(--canvas);
+    background-image:
+      linear-gradient(to right, rgb(6 78 75 / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(6 78 75 / 0.05) 1px, transparent 1px);
+    background-size: 2rem 2rem;
+  }
+
+  .rb-map-loading-pill {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    border: 1px solid var(--rule);
+    background: var(--glass-bg-elevated);
+    box-shadow: var(--card-shadow);
+    color: var(--teal-deep);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  /* Smooth drawer, popover, and sheet panel entrances (100-250ms) */
+  .rb-nav-more-panel,
+  .rb-date-pop {
+    animation: rb-panel-enter 180ms var(--ease-spring) both;
+    transform-origin: top right;
+  }
+
+  .rb-date-pop {
+    transform-origin: top left;
+  }
+
+  .rb-sheet-selected {
+    animation: rb-fade-in-up 200ms var(--ease-spring) both;
+  }
+
+  /* Directional arrow nudge on link/button hover */
+  .rb-nudge-arrow {
+    display: inline-block;
+    transition: transform 180ms var(--ease-spring);
+  }
+
+  a:hover .rb-nudge-arrow,
+  button:hover .rb-nudge-arrow {
+    transform: translateX(3px);
+  }
+
+  /* Accordion chevron micro-rotation */
+  .rb-fold-chev {
+    transition: transform 180ms var(--ease-spring);
+  }
+
+  .rb-more-btn::after {
+    transition: transform 180ms var(--ease-spring);
+  }
+
+  /* Crisp press feedback across interactive pills & chips */
+  .rb-select-chip:active,
+  .rb-chip:active,
+  .rb-view-toggle button:active,
+  .rb-export-pick-chip:active,
+  .rb-export-chip:active {
+    transform: scale(0.97);
+  }
+
+  /* Subtle row hover highlight on analytical data tables */
+  .rb-data-table tbody tr {
+    transition: background-color 140ms ease;
+  }
+
+  .rb-data-table tbody tr:hover {
+    background-color: var(--canvas);
+  }
+
+  /* Hero entrance choreography (GPU-composited opacity + translateY) */
+  .rb-hero-enter > * {
+    animation: rb-hero-rise 260ms var(--ease-spring) both;
+  }
+  .rb-hero-enter > *:nth-child(1) { animation-delay: 0ms; }
+  .rb-hero-enter > *:nth-child(2) { animation-delay: 55ms; }
+  .rb-hero-enter > *:nth-child(3) { animation-delay: 110ms; }
+  .rb-hero-enter > *:nth-child(4) { animation-delay: 165ms; }
+  .rb-hero-enter > *:nth-child(5) { animation-delay: 220ms; }
+}
+
+@keyframes rb-shimmer-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes rb-panel-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes rb-hero-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rb-fade-only {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-shimmer::after,
+  .rb-shimmer-dark::after {
+    animation: none !important;
+    opacity: 0;
+  }
+
+  .rb-nav-more-panel,
+  .rb-date-pop,
+  .rb-sheet-selected {
+    animation: rb-fade-only 140ms ease both !important;
+  }
+
+  .rb-hero-enter > * {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+
+  a:hover .rb-nudge-arrow,
+  button:hover .rb-nudge-arrow {
+    transform: none;
+  }
+
+  .rb-select-chip:active,
+  .rb-chip:active,
+  .rb-view-toggle button:active,
+  .rb-export-pick-chip:active,
+  .rb-export-chip:active {
+    transform: none;
+  }
+}

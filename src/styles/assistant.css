@@ -2,6 +2,7 @@
 /* Ask: calm, high-trust editorial AI console with dark-teal header,
  * mint suggested prompts, alabaster chat thread, and vermilion CTA. */
 
+@layer components {
 .rb-chat-page { padding-top: 1.5rem; }
 .rb-chat { max-width: 48rem; margin: 0 auto; }
 
@@ -285,4 +286,5 @@
 .rb-chat-facts > li {
   font-family: var(--font-mono, monospace);
   font-size: 0.75rem;
+}
 }

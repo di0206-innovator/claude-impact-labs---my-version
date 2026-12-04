@@ -84,7 +84,7 @@ export default async function TrackPage({ searchParams }: PageProps) {
                 <Link
                   key={s.id}
                   href={`/track?id=${s.id}`}
-                  className="rb-chip rb-chip-neutral hover:border-[var(--teal-deep)] hover:text-[var(--teal-deep)] transition-colors"
+                  className="rb-chip rb-chip-neutral min-h-[44px] px-3.5 py-2 hover:border-[var(--teal-deep)] hover:text-[var(--teal-deep)] transition-colors"
                 >
                   {s.label}
                 </Link>
@@ -122,14 +122,17 @@ export default async function TrackPage({ searchParams }: PageProps) {
               {/* Single Signal Vermilion CTA */}
               <button
                 type="submit"
-                className="w-full py-2.5 px-4 rounded-lg bg-[var(--vermilion)] hover:bg-[#d04b39] text-white text-sm font-semibold tracking-wide shadow-sm transition-all transform active:scale-[0.99] touch-target flex items-center justify-center gap-2"
+                className="w-full py-2.5 px-4 rounded-lg bg-[var(--vermilion)] hover:bg-[#d04b39] text-white text-sm font-semibold tracking-wide shadow-sm transition-[transform,background-color] active:scale-[0.99] touch-target flex items-center justify-center gap-2"
               >
                 Track Status
               </button>
             </form>
 
             {queryId && !complaint && (
-              <div className="p-4 rounded-lg border border-[var(--failed-border)] bg-[var(--failed-bg)] text-xs text-[var(--failed-ink)] space-y-1">
+              <div
+                role="alert"
+                className="p-4 rounded-lg border border-[var(--failed-border)] bg-[var(--failed-bg)] text-xs text-[var(--failed-ink)] space-y-1"
+              >
                 <div className="font-bold">Record Not Found</div>
                 <p>
                   No municipal complaint record found matching <strong>{queryId}</strong>. Please check your reference code and try again.

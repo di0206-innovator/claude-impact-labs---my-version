@@ -1,0 +1,100 @@
+/* Hallmark · theme: civic-intelligence · genre: swiss-editorial · floor: verified */
+/*
+ * Assistant WCAG 2.2 AA touch-target sizing (>= 44px) and 60fps compositor
+ * message/drawer motion overrides (kept separate from assistant.css for 300-line cap).
+ */
+
+@layer components {
+  .rb-chat-export-btn {
+    min-height: 2.75rem;
+    transition: transform 160ms var(--ease-spring), background-color 160ms ease, border-color 160ms ease;
+  }
+
+  .rb-chat-export-btn:active,
+  .rb-export-download-btn:active {
+    transform: scale(0.97);
+  }
+
+  .rb-chat-export-drawer {
+    animation: rb-panel-enter 200ms var(--ease-spring) both;
+  }
+
+  .rb-composer-chip,
+  .rb-composer-id,
+  .rb-composer-compact .rb-composer-chip,
+  .rb-composer-compact .rb-composer-id {
+    min-height: 2.75rem;
+    height: auto;
+  }
+
+  .rb-composer-langs button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    height: 2.75rem;
+    transition: transform 140ms var(--ease-spring), background-color 140ms ease, color 140ms ease;
+  }
+
+  .rb-composer-send {
+    width: 2.75rem;
+    height: 2.75rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    transition: transform 160ms var(--ease-spring), background-color 160ms ease, opacity 160ms ease;
+  }
+
+  .rb-export-pick-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.25rem 0.75rem;
+  }
+
+  .rb-export-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 0.625rem;
+  }
+
+  .rb-chat-q,
+  .rb-chat-answer {
+    animation: rb-fade-in-up 200ms var(--ease-spring) both;
+  }
+
+  .rb-chat-starters button {
+    transition: transform 180ms var(--ease-spring), border-color 180ms ease, background-color 180ms ease;
+  }
+
+  .rb-chat-starters button:active {
+    transform: scale(0.985);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-chat-export-drawer,
+  .rb-chat-q,
+  .rb-chat-answer {
+    animation: rb-fade-only 140ms ease both !important;
+  }
+
+  .rb-chat-starters button,
+  .rb-chat-export-btn,
+  .rb-composer-send,
+  .rb-composer-langs button,
+  .rb-export-download-btn {
+    transition: opacity 140ms ease, background-color 140ms ease, border-color 140ms ease, color 140ms ease !important;
+  }
+
+  .rb-chat-starters button:hover,
+  .rb-chat-starters button:active,
+  .rb-chat-export-btn:hover,
+  .rb-chat-export-btn:active,
+  .rb-composer-send:hover:not(:disabled),
+  .rb-composer-send:active:not(:disabled),
+  .rb-export-download-btn:hover:not([aria-disabled="true"]),
+  .rb-export-download-btn:active {
+    transform: none;
+  }
+}

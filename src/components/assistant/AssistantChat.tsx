@@ -39,7 +39,15 @@ export function AssistantChat({ initialComplaintId, context }: { initialComplain
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (messages.length || loading) endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    if (messages.length || loading) {
+      const reduced =
+        typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      endRef.current?.scrollIntoView({
+        behavior: reduced ? "auto" : "smooth",
+        block: "end",
+      });
+    }
   }, [messages.length, loading]);
 
   async function handleSend(questionText: string) {

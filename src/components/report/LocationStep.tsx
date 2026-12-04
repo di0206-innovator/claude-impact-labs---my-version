@@ -13,12 +13,34 @@ export type { MapPin };
 
 const PlacePickerMap = dynamic(() => import("@/components/report/PlacePickerMap"), {
   ssr: false,
-  loading: () => <div className="rb-place-canvas" aria-hidden="true" />,
+  loading: () => (
+    <div
+      className="rb-place-canvas rb-map-loading rb-shimmer"
+      role="status"
+      aria-label="Loading Mumbai location picker map"
+    >
+      <span className="rb-map-loading-pill">
+        <span className="rb-pulse-dot" aria-hidden="true" />
+        <span>Loading location map…</span>
+      </span>
+    </div>
+  ),
 });
 
 const PinMap = dynamic(() => import("@/components/report/PinMap"), {
   ssr: false,
-  loading: () => <div className="rb-place-canvas" aria-hidden="true" />,
+  loading: () => (
+    <div
+      className="rb-place-canvas rb-map-loading rb-shimmer"
+      role="status"
+      aria-label="Loading Mumbai pin map"
+    >
+      <span className="rb-map-loading-pill">
+        <span className="rb-pulse-dot" aria-hidden="true" />
+        <span>Loading location map…</span>
+      </span>
+    </div>
+  ),
 });
 
 const GEO_ERROR = "Could not read your location. Search for the area instead.";

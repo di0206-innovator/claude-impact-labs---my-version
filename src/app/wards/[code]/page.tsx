@@ -245,8 +245,8 @@ export default async function WardPage({ params, searchParams }: PageProps) {
           <WardVoices ds={rupee.ds} ward={ward.code} />
         </div>
         <div className="rb-actions pt-2">
-          <Link href="/" className="ux4g-btn-primary ux4g-btn-m touch-target">Report a road problem</Link>
-          <Link href="/map" className="ux4g-btn-outline-primary ux4g-btn-m touch-target">See reports on the map</Link>
+          <Link href="/report" className="ux4g-btn ux4g-btn-primary ux4g-btn-m touch-target">Report a road problem</Link>
+          <Link href="/map" className="ux4g-btn ux4g-btn-outline-primary ux4g-btn-m touch-target">See reports on the map</Link>
         </div>
       </section>
 
