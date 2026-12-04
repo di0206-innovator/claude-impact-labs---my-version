@@ -1,5 +1,6 @@
 /* Compact UX4G v3 chrome. Provenance: ux4g-web-components@2.1.0 / CDN 3.2. */
 
+@layer components {
 header.sticky {
   background: var(--ux4g-bg-neutral-elevated);
 }
@@ -234,4 +235,5 @@ header.sticky {
   .ux4g-footer-row > :last-child {
     grid-column: 1 / -1;
   }
+}
 }

@@ -36,9 +36,9 @@ export function SceneManifesto() {
           {/* Right blur-to-sharp visual card */}
           <div className="lg:col-span-7">
             <div className="rounded-2xl border border-[#064E4B]/15 bg-[#F7F9F8] p-6 sm:p-8 shadow-sm backdrop-blur-md transition-all duration-500 hover:shadow-md">
-              <div className="flex items-center justify-between pb-4 border-b border-[#064E4B]/10 text-xs font-mono text-[#064E4B]">
+              <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#064E4B]/10 text-xs font-mono text-[#064E4B]">
                 <span className="font-semibold uppercase tracking-wider">Forensic Standard of Truth</span>
-                <span className="rounded-full bg-[#064E4B]/10 px-2.5 py-0.5 text-[11px] font-medium">Section 4 DPDP</span>
+                <span className="shrink-0 whitespace-nowrap rounded-full bg-[#064E4B]/10 px-2.5 py-0.5 text-[11px] font-medium">Section 4 DPDP</span>
               </div>
 
               <div className="mt-6 space-y-6">

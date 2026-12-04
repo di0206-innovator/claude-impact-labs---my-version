@@ -183,11 +183,12 @@ export function SiteHeader() {
 
             <Link
               href="/report"
+              aria-label="Report Pothole"
               className="rb-nav-cta rb-cta-vermilion touch-target inline-flex items-center justify-center"
               onClick={() => setMoreOpen(false)}
             >
-              <ReportTabIcon className="w-5 h-5 text-white sm:hidden" />
-              <span className="hidden sm:inline">Report Pothole</span>
+              <ReportTabIcon className="w-5 h-5 text-white md:hidden" />
+              <span className="hidden md:inline">Report Pothole</span>
             </Link>
           </div>
         </div>

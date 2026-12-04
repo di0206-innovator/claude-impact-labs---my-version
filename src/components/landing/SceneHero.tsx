@@ -14,7 +14,7 @@ export function SceneHero({
   flaggedCount,
 }: SceneHeroProps) {
   return (
-    <section className="relative overflow-hidden bg-[#064E4B] text-white pt-12 pb-12 sm:pt-20 sm:pb-16 lg:pt-28 lg:pb-24">
+    <section className="relative overflow-hidden bg-[#064E4B] text-white pt-8 pb-10 sm:pt-16 sm:pb-16 lg:pt-24 lg:pb-20">
       {/* Concentric topographic parallax rings SVG */}
       <div
         className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-30 rb-parallax-slow"
@@ -39,8 +39,8 @@ export function SceneHero({
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl rb-hero-enter">
           {/* Eyebrow badge */}
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-medium tracking-wide uppercase text-[#DDF4F1] backdrop-blur-md">
-            <span className="rb-pulse-vermilion" aria-hidden="true" />
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[0.6875rem] sm:text-xs font-medium tracking-wide uppercase text-[#DDF4F1] backdrop-blur-md">
+            <span className="rb-pulse-vermilion shrink-0" aria-hidden="true" />
             <span>BMC Monsoon Road Repair Accountability</span>
           </div>
 
