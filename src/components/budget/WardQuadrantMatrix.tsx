@@ -87,27 +87,27 @@ export function WardQuadrantMatrix({ wards }: Props) {
         </span>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
         {quadrants.map((q) => (
-          <div key={q.id} className={`p-4 rounded-xl border ${q.border} bg-[var(--card)] shadow-xs space-y-3`}>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className={`w-2.5 h-2.5 rounded-full inline-block ${q.dot}`} aria-hidden="true" />
+          <div key={q.id} className={`p-3.5 sm:p-4 rounded-xl border ${q.border} bg-[var(--card)] shadow-xs space-y-3`}>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className={`w-2.5 h-2.5 rounded-full shrink-0 inline-block ${q.dot}`} aria-hidden="true" />
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--ink)]">
                   {q.title}
                 </h3>
               </div>
-              <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded border ${q.badge}`}>
+              <span className={`self-start sm:self-auto shrink-0 text-[0.6875rem] sm:text-xs font-mono font-bold px-2 py-0.5 rounded border ${q.badge}`}>
                 {q.wards.length} Wards · {q.rule}
               </span>
             </div>
             <p className="text-xs text-[var(--mist)] leading-relaxed">{q.desc}</p>
-            <div className="flex flex-wrap gap-1.5 pt-1">
+            <div className="flex flex-wrap gap-2 sm:gap-1.5 pt-1">
               {q.wards.map((w) => (
                 <Link
                   key={w.wardCode}
                   href={`/wards/${wardSlug(w.wardCode)}`}
-                  className={`inline-flex items-center gap-1 min-h-[44px] min-w-[44px] px-3 py-1.5 rounded-md text-xs font-mono border transition-colors ${q.chip}`}
+                  className={`inline-flex items-center justify-center gap-1 min-h-[44px] min-w-[44px] px-3 py-2 sm:py-1.5 rounded-md text-xs font-mono border transition-colors ${q.chip}`}
                   title={`${w.wardName} (${w.zone}): ${w.spendToNeedRatio.toFixed(2)}x spend/need ratio`}
                 >
                   <span className="font-bold">Ward {w.wardCode}</span>
