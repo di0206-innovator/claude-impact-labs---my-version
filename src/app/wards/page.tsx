@@ -4,6 +4,7 @@ import Link from "next/link";
 import { OutcomeBar } from "@/components/rupee/OutcomeBar";
 import { ScoreHow } from "@/components/rupee/ScoreHow";
 import { WardRankList } from "@/components/rupee/WardRankList";
+import { WardSearchFilter } from "@/components/rupee/WardSearchFilter";
 import { formatInrShort, getRupee, nextRupee } from "@/lib/rupee";
 import type { NextRupeeItem } from "@/lib/rupee/types";
 import { moneyScore } from "@/lib/rupee/slug";
@@ -68,20 +69,20 @@ export default async function WardsPage({ searchParams }: Props) {
           </p>
         </div>
 
-        <dl className="rb-kpi-strip grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/10 rb-motion-stagger">
+        <dl className="rb-kpi-strip grid grid-cols-2 sm:grid-cols-4 gap-y-4 sm:gap-y-0 sm:divide-x divide-white/10 rb-motion-stagger">
           <div className="rb-kpi-item">
             <dt className="rb-kpi-label">Wards Monitored</dt>
             <dd className="rb-kpi-val">{overview.wards.length}</dd>
           </div>
-          <div className="rb-kpi-item pt-3 sm:pt-0">
+          <div className="rb-kpi-item">
             <dt className="rb-kpi-label">Total Amount Billed</dt>
             <dd className="rb-kpi-val">{formatInrShort(overview.spentInr)}</dd>
           </div>
-          <div className="rb-kpi-item pt-3 sm:pt-0">
+          <div className="rb-kpi-item">
             <dt className="rb-kpi-label">Repair Jobs Count</dt>
             <dd className="rb-kpi-val">{overview.orders.toLocaleString("en-IN")}</dd>
           </div>
-          <div className="rb-kpi-item pt-3 sm:pt-0">
+          <div className="rb-kpi-item">
             <dt className="rb-kpi-label">Total Budget Allocation</dt>
             <dd className="rb-kpi-val">{formatInrShort(overview.budgetInr)}</dd>
           </div>
@@ -144,6 +145,7 @@ export default async function WardsPage({ searchParams }: Props) {
             Tap a ward to see where its money went and the first road to fix.
           </p>
           <ScoreHow kind="ward" className="ux4g-mt-xs ux4g-mb-s" />
+          <WardSearchFilter total={wards.length} />
           <WardRankList rows={wards} rankOf={rankOf} fixFirst={fixFirst} />
         </section>
       </div>

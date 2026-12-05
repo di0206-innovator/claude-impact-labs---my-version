@@ -114,7 +114,7 @@ export default async function WardPage({ params, searchParams }: PageProps) {
           </p>
         </div>
 
-        <dl className="rb-kpi-strip grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/10 rb-motion-stagger">
+        <dl className="rb-kpi-strip grid grid-cols-2 sm:grid-cols-4 gap-y-4 sm:gap-y-0 sm:divide-x divide-white/10 rb-motion-stagger">
           <div className="rb-kpi-item">
             <dt className="rb-kpi-label">Civic Durability Score</dt>
             <dd className="rb-kpi-val flex items-baseline gap-1.5">
@@ -122,17 +122,17 @@ export default async function WardPage({ params, searchParams }: PageProps) {
               <span className="text-xs font-sans font-normal text-[var(--mint-tint)]/70">/ 100 ({scoreBand(score)})</span>
             </dd>
           </div>
-          <div className="rb-kpi-item pt-3 sm:pt-0">
+          <div className="rb-kpi-item">
             <dt className="rb-kpi-label">Total Amount Billed</dt>
             <dd className="rb-kpi-val">{formatInrShort(ledger.spentInr)}</dd>
           </div>
-          <div className="rb-kpi-item pt-3 sm:pt-0">
+          <div className="rb-kpi-item">
             <dt className="rb-kpi-label">30-Day Reopening Rate</dt>
             <dd className={`rb-kpi-val ${ledger.reopenRate > 0.2 ? "text-[#fca5a5]" : "text-[var(--mint-tint)]"}`}>
               {pct(ledger.reopenRate)}
             </dd>
           </div>
-          <div className="rb-kpi-item pt-3 sm:pt-0">
+          <div className="rb-kpi-item">
             <dt className="rb-kpi-label">Flagged at Risk</dt>
             <dd className="rb-kpi-val text-[#fde68a]">{formatInrShort(outcome.flaggedInr)}</dd>
           </div>

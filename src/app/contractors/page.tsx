@@ -39,20 +39,20 @@ export default function ContractorsPage() {
           </p>
         </div>
 
-        <dl className="rb-kpi-strip grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/10 rb-motion-stagger">
+        <dl className="rb-kpi-strip grid grid-cols-2 sm:grid-cols-4 gap-y-4 sm:gap-y-0 sm:divide-x divide-white/10 rb-motion-stagger">
           <div className="rb-kpi-item">
             <dt className="rb-kpi-label">Monitored Jobs</dt>
             <dd className="rb-kpi-val">{city.jobs.toLocaleString("en-IN")}</dd>
           </div>
-          <div className="rb-kpi-item pt-3 sm:pt-0">
+          <div className="rb-kpi-item">
             <dt className="rb-kpi-label">30-Day Reopening Rate</dt>
             <dd className="rb-kpi-val">{pct(city.reopenRate)}</dd>
           </div>
-          <div className="rb-kpi-item pt-3 sm:pt-0">
+          <div className="rb-kpi-item">
             <dt className="rb-kpi-label">City SLA Miss Rate</dt>
             <dd className="rb-kpi-val">{pct(city.slaMissRate)}</dd>
           </div>
-          <div className="rb-kpi-item pt-3 sm:pt-0">
+          <div className="rb-kpi-item">
             <dt className="rb-kpi-label">Empanelled Contractors</dt>
             <dd className="rb-kpi-val">{cards.length}</dd>
           </div>

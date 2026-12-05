@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { RoadExplorerFilterBar } from "@/components/passport/RoadExplorerFilterBar";
+import { RoadMobileCards } from "@/components/passport/RoadMobileCards";
 import { computeRoadExplorerStats, listRoadSummaries } from "@/lib/passport/roads";
 import { formatInr, formatInrShort } from "@/lib/rupee/format";
 import { wardSlug } from "@/lib/rupee/slug";
@@ -182,7 +183,9 @@ export default async function RoadExplorerPage({ searchParams }: PageProps) {
           )}
         </div>
 
-        <div className="rb-table-wrap">
+        <RoadMobileCards roads={visibleRoads} />
+
+        <div className="rb-table-wrap hidden md:block">
           <table className="rb-data-table">
             <thead>
               <tr>

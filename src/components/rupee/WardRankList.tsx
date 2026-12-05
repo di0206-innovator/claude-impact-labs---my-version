@@ -71,14 +71,14 @@ export function WardRankList({
   fixFirst: Map<string, NextRupeeItem>;
 }) {
   return (
-    <ol className="rb-rank" aria-label="Wards with their money score">
+    <ol id="ward-rank-list" className="rb-rank" aria-label="Wards with their money score">
       {rows.map((row) => {
         const score = moneyScore(row);
         const band = scoreBand(score);
         const rank = rankOf.get(row.code) ?? 0;
         const next = fixFirst.get(row.code);
         return (
-          <li key={row.code}>
+          <li key={row.code} data-ward-search={`${row.code} ${row.name}`.toLowerCase()}>
             <details className="rb-rank-item" name="ward-rank">
               <summary className="rb-rank-row touch-target">
                 <span className="rb-rank-no" data-top={rank <= 3 ? "true" : undefined}>
