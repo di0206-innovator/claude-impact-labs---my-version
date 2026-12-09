@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { PwaRegistrar } from "@/components/pwa/PwaRegistrar";
+import { BootLoader } from "@/components/site/BootLoader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { siteOrigin } from "@/lib/site-url";
@@ -69,6 +70,7 @@ export default function RootLayout({
       className={`${newsreader.variable} ${plusJakartaSans.variable} ${jetBrainsMono.variable}`}
     >
       <body className="flex min-h-dvh flex-col antialiased">
+        <BootLoader />
         <a className="skip-link" href="#main">
           Skip to content
         </a>

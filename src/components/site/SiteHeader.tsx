@@ -106,12 +106,12 @@ export function SiteHeader() {
                 fill="none"
                 aria-hidden="true"
               >
-                <circle cx="8" cy="12" r="5" stroke="var(--teal-deep)" strokeWidth="2.2" />
+                <circle cx="8" cy="12" r="5" stroke="var(--mint-tint)" strokeWidth="2.2" />
                 <circle cx="16" cy="12" r="5" stroke="var(--vermilion)" strokeWidth="2.2" strokeDasharray="3 2" />
                 <circle cx="12" cy="12" r="1.5" fill="var(--vermilion)" />
               </svg>
               <span className="ux4g-heading-xs-strong font-serif tracking-tight">Rastabaaz</span>
-              <span lang="mr" className="ux4g-label-m-default ux4g-text-neutral-secondary font-sans">
+              <span lang="mr" className="text-sm font-sans font-normal text-[var(--mint-tint)] opacity-80">
                 रस्ताबाज
               </span>
             </Link>
