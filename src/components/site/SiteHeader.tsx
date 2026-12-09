@@ -110,7 +110,7 @@ export function SiteHeader() {
                 <circle cx="16" cy="12" r="5" stroke="var(--vermilion)" strokeWidth="2.2" strokeDasharray="3 2" />
                 <circle cx="12" cy="12" r="1.5" fill="var(--vermilion)" />
               </svg>
-              <span className="ux4g-heading-xs-strong font-serif tracking-tight">Rastabaaz</span>
+              <span className="ux4g-heading-xs-strong font-serif tracking-tight text-[#F7F9F8]">Rastabaaz</span>
               <span lang="mr" className="text-sm font-sans font-normal text-[var(--mint-tint)] opacity-80">
                 रस्ताबाज
               </span>

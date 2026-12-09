@@ -36,6 +36,23 @@ export function SceneHero({
         </svg>
       </div>
 
+      {/* Concentric geometric crosshair watermark on right */}
+      <div
+        className="pointer-events-none absolute top-1/2 -right-24 sm:-right-16 lg:right-4 -translate-y-1/2 w-72 h-72 sm:w-96 sm:h-96 lg:w-[28rem] lg:h-[28rem] opacity-[0.09] text-white select-none"
+        aria-hidden="true"
+      >
+        <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" className="w-full h-full" aria-hidden="true">
+          <circle cx="100" cy="100" r="24" strokeWidth="1" />
+          <circle cx="100" cy="100" r="48" strokeWidth="1" />
+          <circle cx="100" cy="100" r="72" strokeWidth="1" strokeDasharray="3 3" />
+          <circle cx="100" cy="100" r="96" strokeWidth="1" />
+          <circle cx="100" cy="100" r="120" strokeWidth="1" strokeDasharray="2 4" />
+          <circle cx="100" cy="100" r="144" strokeWidth="0.75" />
+          <line x1="0" y1="100" x2="200" y2="100" strokeWidth="0.5" />
+          <line x1="100" y1="0" x2="100" y2="200" strokeWidth="0.5" />
+        </svg>
+      </div>
+
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl rb-hero-enter">
           {/* Eyebrow badge */}

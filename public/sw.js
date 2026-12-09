@@ -1,4 +1,4 @@
-const CACHE_NAME = "rastabaaz-shell-afb3a23";
+const CACHE_NAME = "rastabaaz-shell-527256e";
 const PRECACHE_URLS = ["/offline", "/favicon.svg", "/icons/icon-192.png"];
 
 self.addEventListener("install", (event) => {
