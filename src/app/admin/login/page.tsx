@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 
-import { login } from "@/app/admin/actions";
 import { GovAlert } from "@/components/gov/GovAlert";
 import { GovButton } from "@/components/gov/GovButton";
 import { GovField } from "@/components/gov/GovField";
@@ -37,7 +36,7 @@ export default async function AdminLoginPage({ searchParams }: LoginPageProps) {
         </GovAlert>
       ) : null}
 
-      <form action={login} className="mt-8 flex flex-col gap-4">
+      <form action="/api/admin/session" method="post" className="mt-8 flex flex-col gap-4">
         <GovField
           id="password"
           label="Password"

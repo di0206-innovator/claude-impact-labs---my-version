@@ -72,8 +72,8 @@ describe("WardEngineerQueue UI Component", () => {
     expect(screen.getByText("Audit Screening Finding")).toBeDefined();
     expect(screen.getByText("Road is covered under 5-year DLP warranty.")).toBeDefined();
 
-    // Click Mark Verified & Cleared
-    const resolveBtn = screen.getByRole("button", { name: /Mark Verified & Cleared/i });
+    // Click Mark cleared
+    const resolveBtn = screen.getByRole("button", { name: /Mark cleared/i });
     await user.click(resolveBtn);
 
     const resolvedElements = screen.getAllByText("Resolved");

@@ -4,50 +4,18 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
-import {
-  ADMIN_COOKIE,
-  adminCookieOptions,
-  isAdminAuthed,
-  keyMatches,
-  signAdminCookie,
-} from "@/lib/admin-auth";
-import { clientIp } from "@/lib/client-ip";
+import { ADMIN_COOKIE, adminCookieOptions, isAdminAuthed } from "@/lib/admin-auth";
 import { isReportId } from "@/lib/id";
-import { allowRequest } from "@/lib/rate-limit";
 import { updateReport } from "@/lib/queries";
 import { getRepository } from "@/lib/repo/context";
 import { ItemTooLargeError, ReportValidationError } from "@/lib/repo/errors";
 import { ISSUE_TYPES, type IssueType, type UpdateReportInput } from "@/lib/types";
 
-const LOGIN_LIMIT = 5;
-const LOGIN_WINDOW_MS = 60 * 1000;
 const NOTE_LIMIT = 2000;
 const DESCRIPTION_LIMIT = 2000;
 
 function failSave(message: string): never {
   redirect(`/admin?error=${encodeURIComponent(message)}`);
-}
-
-export async function login(formData: FormData) {
-  // Unidentified requests share one bucket instead of skipping the limit.
-  const ip = (await clientIp()) ?? "unknown";
-  if (!allowRequest(`login:${ip}`, LOGIN_LIMIT, LOGIN_WINDOW_MS)) {
-    redirect("/admin/login?error=1");
-  }
-
-  const password = String(formData.get("password") ?? "");
-  if (!keyMatches(password)) {
-    redirect("/admin/login?error=1");
-  }
-
-  const token = signAdminCookie();
-  if (!token) {
-    redirect("/admin/login?error=1");
-  }
-
-  const jar = await cookies();
-  jar.set(ADMIN_COOKIE, token, adminCookieOptions());
-  redirect("/admin");
 }
 
 export async function logout() {

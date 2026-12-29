@@ -176,7 +176,7 @@ export function ActionQueueClientList({ initialItems, scope = "all" }: ActionQue
                       onClick={() => toggleStatus(item.id, "resolved")}
                       className="ux4g-btn ux4g-btn-xs ux4g-btn-primary touch-target text-xs"
                     >
-                      Verified & Cleared
+                      Mark cleared
                     </button>
                   )}
                   {item.status !== "new" && (

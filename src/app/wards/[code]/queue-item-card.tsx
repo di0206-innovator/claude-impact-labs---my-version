@@ -127,7 +127,7 @@ export function QueueItemCard({
                 onClick={() => onStatusChange(item.id, "resolved")}
                 className="ux4g-btn ux4g-btn-s ux4g-btn-primary text-xs touch-target"
               >
-                Mark Verified & Cleared
+                Mark cleared
               </button>
             )}
             {item.status !== "new" && (
