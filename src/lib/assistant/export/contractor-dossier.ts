@@ -3,6 +3,7 @@ import { getRupee } from "@/lib/rupee";
 import { renderScorecardPdf } from "@/lib/rupee/scorecard-pdf/render";
 import type { ContractorScorecard } from "@/lib/rupee/scorecard";
 import { sanitizeCsvCell } from "@/lib/csv-sanitize";
+import { withCsvNotice } from "./synthetic-notice";
 
 function findCard(contractorId: string): { card: ContractorScorecard; total: number } | null {
   const norm = contractorId.trim().toUpperCase();
@@ -111,11 +112,11 @@ export function exportContractorDossierCsv(contractorId: string): string | null 
     ),
   ];
 
-  return rows.join("\n");
+  return withCsvNotice(rows.join("\n"));
 }
 
 /**
- * Renders official contractor scorecard & accountability dossier PDF.
+ * Renders the contractor scorecard PDF (synthetic demo data).
  */
 export async function exportContractorDossierPdf(contractorId: string): Promise<Uint8Array | null> {
   const found = findCard(contractorId);

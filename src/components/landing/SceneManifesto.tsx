@@ -61,7 +61,7 @@ export function SceneManifesto() {
                   <div>
                     <h3 className="text-base font-semibold text-[#0B2625]">No Unbacked Markups</h3>
                     <p className="mt-1 text-sm text-[#4A6361] leading-relaxed">
-                      Unit rates for cold mix, mastic asphalt, and rapid-hardening concrete are screened against official BMC rate-cards.
+                      Unit rates for cold mix, mastic asphalt, and rapid-hardening concrete are screened against BMC-format rate-cards (simulated demo data).
                     </p>
                   </div>
                 </div>

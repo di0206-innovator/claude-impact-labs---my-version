@@ -30,7 +30,7 @@ describe("assistant UI with evidence pack export", () => {
       render(<EvidenceExportPanel />);
       expect(screen.getByText("Export Audit Evidence Pack")).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Road Passport" })).toHaveAttribute("aria-pressed", "true");
-      expect(screen.getByRole("button", { name: "A4 Official PDF" })).toHaveAttribute("aria-pressed", "true");
+      expect(screen.getByRole("button", { name: "A4 PDF" })).toHaveAttribute("aria-pressed", "true");
       expect(screen.getByText("Senapati Bapat Marg")).toBeInTheDocument();
     });
 

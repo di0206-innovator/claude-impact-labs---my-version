@@ -65,7 +65,7 @@ describe("assistant evidence pack exports", () => {
     it("exports ward accountability dossier CSV with budget, flags, and next-rupee plan", () => {
       const csv = exportWardDossierCsv("F/S");
       expect(csv).not.toBeNull();
-      expect(csv).toContain("BMC WARD ACCOUNTABILITY DOSSIER");
+      expect(csv).toContain("SIMULATED WARD ACCOUNTABILITY DOSSIER (BMC FORMAT)");
       expect(csv).toContain("Ward F/S");
       expect(csv).toContain("OUTCOME BREAKDOWN");
       expect(csv).toContain("TOP CONTRACTORS IN WARD");

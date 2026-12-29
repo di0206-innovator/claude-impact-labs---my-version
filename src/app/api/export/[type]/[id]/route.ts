@@ -44,20 +44,26 @@ export async function GET(request: NextRequest, { params }: RouteProps): Promise
   }
 
   const url = new URL(request.url);
+  const rawFormat = (url.searchParams.get("format") ?? "csv").toLowerCase();
+  if (rawFormat !== "csv" && rawFormat !== "pdf") {
+    return NextResponse.json(
+      { error: `Invalid export format "${rawFormat.slice(0, 16)}". Valid formats: csv, pdf.` },
+      { status: 400 },
+    );
+  }
+
   const allowedQueryKeys = new Set(["format"]);
   const extraKeys = Array.from(url.searchParams.keys()).filter((k) => !allowedQueryKeys.has(k));
 
   if (extraKeys.length > 0) {
     const cleanUrl = new URL(url.pathname, url.origin);
-    const rawFormat = (url.searchParams.get("format") ?? "csv").toLowerCase();
     if (rawFormat === "pdf") {
       cleanUrl.searchParams.set("format", "pdf");
     }
     return NextResponse.redirect(cleanUrl, 308);
   }
 
-  const rawFormat = (url.searchParams.get("format") ?? "csv").toLowerCase();
-  const format: ExportFormat = rawFormat === "pdf" ? "pdf" : "csv";
+  const format: ExportFormat = rawFormat;
 
   try {
     const result = await exportEvidencePack(type as EvidencePackType, decodedId, format);

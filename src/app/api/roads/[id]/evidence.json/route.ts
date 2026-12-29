@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { exportEvidencePackJson } from "@/lib/passport/evidence-pack";
+import { shapeEvidenceJson } from "@/lib/assistant/export/evidence-json";
 
 type Params = {
   params: Promise<{ id: string }>;
@@ -12,7 +13,7 @@ export async function GET(_req: Request, { params }: Params) {
     return NextResponse.json({ error: "Road not found" }, { status: 404 });
   }
 
-  return new NextResponse(json, {
+  return new NextResponse(shapeEvidenceJson(json), {
     status: 200,
     headers: {
       "Content-Type": "application/json",

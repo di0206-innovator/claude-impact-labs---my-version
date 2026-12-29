@@ -43,7 +43,7 @@ export function AssistantAnswer({ text, data }: { text: string; data?: Assistant
       {data && aboutARecord(data) ? (
         <ul className="rb-chat-facts" aria-label="About this record">
           <li data-tone={data.isOfficialLink ? "good" : "warn"}>
-            {data.isOfficialLink ? "Official BMC record" : "Not confirmed by a BMC record"}
+            {data.isOfficialLink ? "Simulated BMC-format record" : "Not confirmed by a simulated BMC record"}
           </li>
           {data.complaintStatus ? <li>Status: {data.complaintStatus}</li> : null}
           {data.costInr != null ? <li>Billed ₹{data.costInr.toLocaleString("en-IN")}</li> : null}

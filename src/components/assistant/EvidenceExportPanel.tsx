@@ -46,7 +46,7 @@ export function EvidenceExportPanel({
         <div>
           <h2 className="rb-export-title">Export Audit Evidence Pack</h2>
           <p className="rb-export-sub">
-            Download certified vector PDFs or CSV audit dossiers with work orders, DLP status, and flagged bills.
+            Download vector PDFs or CSV audit dossiers (synthetic demo data) with work orders, DLP status, and flagged bills.
           </p>
         </div>
         {onClose ? (
@@ -113,7 +113,7 @@ export function EvidenceExportPanel({
             aria-pressed={format === "pdf"}
             onClick={() => setFormat("pdf")}
           >
-            A4 Official PDF
+            A4 PDF
           </button>
           <button
             type="button"

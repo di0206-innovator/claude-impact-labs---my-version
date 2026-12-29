@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Ask about a road repair",
-  description: "Ask Claude what happened to your Mumbai road repair complaint using official BMC records.",
+  description: "Ask Claude what happened to your Mumbai road repair complaint using simulated BMC-format records (synthetic demo data).",
 };
 
 type PageProps = {

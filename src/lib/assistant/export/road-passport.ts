@@ -1,14 +1,19 @@
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import { buildEvidencePack, exportEvidencePackCsv } from "@/lib/passport/evidence-pack";
+import { withCsvNotice } from "./synthetic-notice";
 import { Cursor, MARGIN, CONTENT_W, MUTED, RULE, ACCENT, INK } from "@/lib/rupee/scorecard-pdf/layout";
 import { sanitiseText, moneyFull, generatedDate } from "@/lib/rupee/scorecard-pdf/text";
 
-export { exportEvidencePackCsv as exportRoadPassportCsv };
+/** Road passport CSV: the evidence-pack CSV with the synthetic-data notice on the first row. */
+export function exportRoadPassportCsv(roadId: string): string | null {
+  const csv = exportEvidencePackCsv(roadId);
+  return csv === null ? null : withCsvNotice(csv);
+}
 
-const DISCLAIMER = "Public Civic Intelligence Record. Claude explains, it does not count. Figures reflect billed amounts.";
+const DISCLAIMER = "Synthetic demo data. Claude explains, it does not count. Figures are billed amounts, not confirmed payments.";
 
 /**
- * Renders an official A4 Road Passport Evidence Pack PDF.
+ * Renders the A4 Road Passport Evidence Pack PDF (synthetic demo data).
  */
 export async function exportRoadPassportPdf(roadId: string): Promise<Uint8Array | null> {
   const pack = buildEvidencePack(roadId);
@@ -52,9 +57,9 @@ export async function exportRoadPassportPdf(roadId: string): Promise<Uint8Array 
   cur.move(6);
 
   // 3. Work Orders Section
-  cur.heading(`Official BMC Work Orders (${pack.workOrders.length})`);
+  cur.heading(`Simulated BMC-format Work Orders (${pack.workOrders.length})`);
   if (pack.workOrders.length === 0) {
-    cur.line("No official municipal repair work orders recorded for this road segment.", { size: 9, color: MUTED });
+    cur.line("No simulated BMC-format work orders recorded for this road segment.", { size: 9, color: MUTED });
   } else {
     cur.line("ID            Contractor           Method         Billed      SLA Met  Reopened", {
       size: 8,
@@ -96,7 +101,7 @@ export async function exportRoadPassportPdf(roadId: string): Promise<Uint8Array 
       cur.line(`${id} ${date} ${cat} ${status} ${up}`, { size: 8, color: INK });
     }
     if (pack.complaints.length > 15) {
-      cur.line(`...and ${pack.complaints.length - 15} more complaints in official records.`, { size: 8, color: MUTED });
+      cur.line(`...and ${pack.complaints.length - 15} more complaints in the export records.`, { size: 8, color: MUTED });
     }
   }
   cur.move(8);

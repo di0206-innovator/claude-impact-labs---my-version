@@ -97,7 +97,7 @@ export function AssistantChat({ initialComplaintId, context }: { initialComplain
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rb-chat-badge">Audited AI Console</span>
-              <span className="rb-chat-badge-sub">Official BMC Records</span>
+              <span className="rb-chat-badge-sub">Simulated BMC-format records</span>
             </div>
             <h1 className={messages.length === 0 && !loading ? "rb-chat-title" : "sr-only"}>
               Where did the road money go?
@@ -115,7 +115,7 @@ export function AssistantChat({ initialComplaintId, context }: { initialComplain
 
         {messages.length === 0 && !loading ? (
           <p className="rb-chat-sub">
-            Ask about a complaint, a road, a ward or a contractor. Answers come directly from official BMC work orders, billed rate-cards, and contractor durability records.
+            Ask about a complaint, a road, a ward or a contractor. Answers come from simulated BMC-format work orders, billed rate-cards, and contractor durability records (synthetic demo data).
           </p>
         ) : null}
       </header>

@@ -12,12 +12,12 @@ export function drawKeyFigures(cur: Cursor, card: ContractorScorecard): void {
   cur.heading("Key figures");
   const { volume: v, repeats: r, durability: d, speed: s } = card;
   const rows: Array<[label: string, value: string, note: string]> = [
-    ["Jobs done", String(v.jobs), `across ${v.wards} wards and ${v.roads} roads`],
+    ["Recorded jobs", String(v.jobs), `across ${v.wards} wards and ${v.roads} roads`],
     ["Total billed", moneyShort(v.billedInr), `at the rate card it would have been ${moneyShort(v.expectedBilledInr)}`],
     [
       "Came back within 30 days",
       String(d.failures),
-      `${pct(d.actualRate)} of jobs, ${moneyShort(r.reopenedInr)} spent on them`,
+      `${pct(d.actualRate)} of jobs, ${moneyShort(r.reopenedInr)} billed on them`,
     ],
     [
       `Fixed again within ${REPEAT_WINDOW_DAYS} days`,
@@ -25,7 +25,7 @@ export function drawKeyFigures(cur: Cursor, card: ContractorScorecard): void {
       `${moneyShort(r.repeatInr)}; ${r.roadsFixedTwice} roads fixed twice or more`,
     ],
     ["Missed the time limit", String(s.misses), `${pct(s.actualRate)} of jobs`],
-    ["Paid on roads still under guarantee", String(v.paidUnderDlpJobs), moneyShort(v.paidUnderDlpInr)],
+    ["Flagged under DLP (screening hint)", String(v.paidUnderDlpJobs), `${moneyShort(v.paidUnderDlpInr)} billed; not a liability finding`],
   ];
   for (const [label, value, note] of rows) {
     cur.ensure(30);

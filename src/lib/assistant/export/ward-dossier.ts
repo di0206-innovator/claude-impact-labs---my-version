@@ -3,8 +3,9 @@ import { getRupee, nextRupee } from "@/lib/rupee";
 import { Cursor, MARGIN, CONTENT_W, MUTED, RULE, ACCENT, INK } from "@/lib/rupee/scorecard-pdf/layout";
 import { sanitiseText, moneyFull, generatedDate } from "@/lib/rupee/scorecard-pdf/text";
 import { sanitizeCsvCell } from "@/lib/csv-sanitize";
+import { withCsvNotice } from "./synthetic-notice";
 
-const DISCLAIMER = "BMC Ward Accountability Dossier. Claude explains, it does not count. Figures reflect billed amounts.";
+const DISCLAIMER = "Synthetic demo data, simulated BMC format. Claude explains, it does not count. Figures are billed amounts, not confirmed payments.";
 
 function getWardData(wardCode: string) {
   const norm = wardCode.trim().toUpperCase().replace(/-/g, "/");
@@ -23,7 +24,7 @@ export function exportWardDossierCsv(wardCode: string): string | null {
 
   const rows: string[] = [
     [
-      sanitizeCsvCell("BMC WARD ACCOUNTABILITY DOSSIER"),
+      sanitizeCsvCell("SIMULATED WARD ACCOUNTABILITY DOSSIER (BMC FORMAT)"),
       sanitizeCsvCell(`Ward ${ledger.ward.code} - ${ledger.ward.name}`),
     ].join(","),
     [sanitizeCsvCell("Generated At"), sanitizeCsvCell(new Date().toISOString())].join(","),
@@ -111,10 +112,10 @@ export function exportWardDossierCsv(wardCode: string): string | null {
     ),
   ];
 
-  return rows.join("\n");
+  return withCsvNotice(rows.join("\n"));
 }
 
-/** Renders official A4 Ward Accountability Dossier PDF. */
+/** Renders the A4 Ward Accountability Dossier PDF (synthetic demo data). */
 export async function exportWardDossierPdf(wardCode: string): Promise<Uint8Array | null> {
   const data = getWardData(wardCode);
   if (!data) return null;
