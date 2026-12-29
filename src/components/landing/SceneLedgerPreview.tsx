@@ -55,18 +55,23 @@ export function SceneLedgerPreview({ wards }: SceneLedgerPreviewProps) {
                   <th scope="col" className="py-3.5 px-4 sm:px-6 font-semibold text-right">Billed</th>
                   <th scope="col" className="hidden sm:table-cell py-3.5 px-4 sm:px-6 font-semibold text-center">Flags</th>
                   <th scope="col" className="hidden sm:table-cell py-3.5 px-4 sm:px-6 font-semibold text-right">30-Day Reopen</th>
-                  <th scope="col" className="py-3.5 px-4 sm:px-6 font-semibold text-right">Action</th>
+                  <th scope="col" className="hidden sm:table-cell py-3.5 px-4 sm:px-6 font-semibold text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#064E4B]/10">
                 {topWards.map((ward) => (
                   <tr key={ward.code} className="hover:bg-[#F7F9F8]/60 transition-colors">
                     <td className="py-3.5 px-3 sm:px-6 font-mono font-bold text-[#064E4B] whitespace-nowrap">
-                      <span className="inline-flex items-center justify-center rounded bg-[#064E4B]/10 px-2 py-0.5 text-xs">
-                        Ward {ward.code}
-                      </span>
+                      <Link
+                        href={`/wards/${wardSlug(ward.code)}`}
+                        className="inline-flex min-h-[44px] items-center font-mono"
+                      >
+                        <span className="inline-flex items-center justify-center rounded bg-[#064E4B]/10 px-2 py-0.5 text-xs">
+                          Ward {ward.code}
+                        </span>
+                      </Link>
                     </td>
-                    <td className="py-3.5 px-3 sm:px-6 text-[#0B2625] font-medium max-w-[160px] truncate sm:max-w-none">
+                    <td className="py-3.5 px-3 sm:px-6 text-[#0B2625] font-medium min-w-[6.5rem] sm:min-w-0 sm:truncate">
                       {ward.name}
                     </td>
                     <td className="py-3.5 px-3 sm:px-6 font-mono text-right text-[#0B2625] font-semibold whitespace-nowrap">
@@ -87,7 +92,7 @@ export function SceneLedgerPreview({ wards }: SceneLedgerPreviewProps) {
                     <td className="hidden sm:table-cell py-4 px-4 sm:px-6 font-mono text-right text-[#4A6361]">
                       {pct(ward.reopenRate)}
                     </td>
-                    <td className="py-4 px-4 sm:px-6 text-right">
+                    <td className="hidden sm:table-cell py-4 px-4 sm:px-6 text-right">
                       <Link
                         href={`/wards/${wardSlug(ward.code)}`}
                         className="inline-flex min-h-[44px] items-center font-medium text-[#064E4B] hover:text-[#043937] hover:underline"
