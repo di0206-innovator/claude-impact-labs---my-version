@@ -2,9 +2,19 @@ import type { Dataset } from "../rupee/load";
 import type { Accident, Facility, FloodHotspot } from "../rupee/load";
 import type { AuditFlag } from "../rupee/types";
 import { distToSegment } from "./geometry";
-import type { RoadSpendVsNeed } from "./types";
+import type { NeedDimensionBreakdown, RoadSpendVsNeed } from "./types";
 
 const ROAD_CAUSE = /pothole|waterlogged|uneven|open chamber/i;
+
+/** README risk formula: Risk = 0.30 C + 0.25 R + 0.15 A + 0.15 F + 0.10 T + 0.05 S. Single source of truth. */
+export const NEED_WEIGHTS: Record<keyof NeedDimensionBreakdown, number> = {
+  complaintsScore: 0.3,
+  reopenScore: 0.25,
+  accidentsScore: 0.15,
+  floodingScore: 0.15,
+  trafficScore: 0.1,
+  facilityScore: 0.05,
+};
 
 function norm(val: number, max: number): number {
   return max > 0 ? Math.min(1, val / max) : 0;
@@ -111,7 +121,12 @@ export function calculateRoadSpendVsNeed(ds: Dataset, flags: AuditFlag[]): RoadS
     const needScore = Math.min(
       100,
       Math.round(
-        0.3 * cScore + 0.25 * rScore + 0.15 * aScore + 0.15 * fScore + 0.1 * tScore + 0.05 * facScore,
+        NEED_WEIGHTS.complaintsScore * cScore +
+          NEED_WEIGHTS.reopenScore * rScore +
+          NEED_WEIGHTS.accidentsScore * aScore +
+          NEED_WEIGHTS.floodingScore * fScore +
+          NEED_WEIGHTS.trafficScore * tScore +
+          NEED_WEIGHTS.facilityScore * facScore,
       ),
     );
 

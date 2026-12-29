@@ -1,4 +1,5 @@
 import type { AssistantStructuredResponse } from "@/lib/assistant/types";
+import { AssistantSections } from "@/components/assistant/AssistantSections";
 
 /** Record chips only make sense when the answer is about a complaint or a work order. */
 function aboutARecord(data: AssistantStructuredResponse): boolean {
@@ -50,6 +51,14 @@ export function AssistantAnswer({ text, data }: { text: string; data?: Assistant
         </ul>
       ) : null}
 
+      {data?.answerSource === "offline-deterministic" ? (
+        <p className="rb-chat-offline" role="note">
+          Offline answer: the live Claude assistant is not connected, so this was built by fixed rules from the
+          records. It is not an AI-written reply.
+        </p>
+      ) : null}
+
+      {data ? <p className="rb-chat-next-label">Direct answer</p> : null}
       <div className="rb-chat-text">{text}</div>
 
       {hasExports ? (
@@ -91,25 +100,7 @@ export function AssistantAnswer({ text, data }: { text: string; data?: Assistant
         </div>
       ) : null}
 
-      {data?.nextAction ? (
-        <div className="rb-chat-next">
-          <p className="rb-chat-next-label">What you can do next</p>
-          <p>{data.nextAction}</p>
-        </div>
-      ) : null}
-
-      {data && data.evidenceSources.length > 0 ? (
-        <details className="rb-chat-sources">
-          <summary>
-            Checked {data.evidenceSources.length} {data.evidenceSources.length === 1 ? "record" : "records"}
-          </summary>
-          <ul>
-            {data.evidenceSources.map((source) => (
-              <li key={source}>{source}</li>
-            ))}
-          </ul>
-        </details>
-      ) : null}
+      {data ? <AssistantSections data={data} /> : null}
     </article>
   );
 }

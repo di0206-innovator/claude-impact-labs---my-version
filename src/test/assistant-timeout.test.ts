@@ -95,6 +95,7 @@ describe("Claude Assistant Timeout & Circuit Breaker", () => {
       useMock: false,
     });
 
-    expect(res.answer).toBe("No records found matching your query.");
+    expect(res.answer).toContain("Offline mode");
+    expect(res.answerSource).toBe("offline-deterministic");
   });
 });

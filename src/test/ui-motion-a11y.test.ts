@@ -3,6 +3,8 @@ import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+vi.mock("server-only", () => ({}));
+
 import AppLoading from "@/app/loading";
 import MapLoading from "@/app/map/loading";
 import AssistantLoading from "@/app/assistant/loading";

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { askAssistantAction } from "@/app/assistant/actions";
 import { AssistantAnswer } from "@/components/assistant/AssistantAnswer";
-import { ChatComposer } from "@/components/assistant/ChatComposer";
+import { ChatComposer, type LanguageChoice } from "@/components/assistant/ChatComposer";
 import { EvidenceExportPanel } from "@/components/assistant/EvidenceExportPanel";
 import type { AssistantLanguage, AssistantStructuredResponse } from "@/lib/assistant/types";
 
@@ -31,7 +31,7 @@ const SUGGESTED_QUESTIONS = [
 export function AssistantChat({ initialComplaintId, context }: { initialComplaintId?: string; context?: ReactNode }) {
   const [complaintId, setComplaintId] = useState(initialComplaintId ?? "");
   const [query, setQuery] = useState("");
-  const [language, setLanguage] = useState<AssistantLanguage>("en");
+  const [language, setLanguage] = useState<LanguageChoice>("auto");
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [error, setError] = useState<{ text: string; question: string } | null>(null);
@@ -58,7 +58,11 @@ export function AssistantChat({ initialComplaintId, context }: { initialComplain
     setMessages((prev) => [...prev, { id: `user-${Date.now()}`, sender: "citizen", text: question }]);
     setQuery("");
 
-    const res = await askAssistantAction(question, complaintId || null, language);
+    const res = await askAssistantAction(
+      question,
+      complaintId || null,
+      language === "auto" ? undefined : language,
+    );
     setLoading(false);
     if (res.error || !res.response) {
       setError({ text: res.error ?? "The records could not be checked just now.", question });

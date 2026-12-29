@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { CorridorPriorityTable } from "@/components/budget/CorridorPriorityTable";
 import { WardQuadrantMatrix } from "@/components/budget/WardQuadrantMatrix";
 import { generateBudgetScenarios, rankRoadPriorities } from "@/lib/passport/scenarios";
 import { getSpendVsNeedReport } from "@/lib/priority/score";
 import { formatInr, formatInrShort } from "@/lib/rupee/format";
-import { wardSlug } from "@/lib/rupee/slug";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Spend vs Need & Next Rupee — Rastabaaz",
   description:
-    "Transparent 5-dimension infrastructure prioritisation and budget scenario simulations for Mumbai's roads.",
+    "Transparent 6-factor road risk prioritisation and budget scenario simulations for Mumbai's roads.",
 };
 
 type PageProps = {
@@ -25,8 +25,16 @@ export default async function SpendVsNeedPage({ searchParams }: PageProps) {
   const selectedScenarioId = params.scenario || "balanced";
   const activeScenario = scenarios.find((s) => s.id === selectedScenarioId) ?? scenarios[1];
 
+  // Corridor risk uses the README 6-factor formula; cost and method come from the passport estimate.
   const report = getSpendVsNeedReport();
-  const rankedRoads = rankRoadPriorities(undefined, params.ward);
+  const costByRoad = new Map(rankRoadPriorities().map((r) => [r.roadId, r]));
+  const rankedRoads = report.roads
+    .filter((r) => !params.ward || r.ward === params.ward)
+    .map((r) => ({
+      ...r,
+      method: costByRoad.get(r.roadId)?.recommendedIntervention ?? "Mastic Asphalt Resurfacing",
+      estCostInr: costByRoad.get(r.roadId)?.estCostInr ?? 0,
+    }));
 
   return (
     <article className="shell rb-page py-6 sm:py-10 space-y-8 rb-motion-fade-in">
@@ -57,7 +65,7 @@ export default async function SpendVsNeedPage({ searchParams }: PageProps) {
                 Decision Support Matrix
               </span>
               <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase bg-[#0E7C66]/40 text-[#DDF4F1] border border-[#0E7C66]/50">
-                5 Weighted Dimensions
+                6 Weighted Factors
               </span>
             </div>
             <Link
@@ -86,7 +94,7 @@ export default async function SpendVsNeedPage({ searchParams }: PageProps) {
               <span className="text-xl sm:text-2xl font-mono font-bold text-white mt-0.5 block">
                 {rankedRoads.length}
               </span>
-              <span className="text-[0.625rem] text-white/60">Ranked by 5-axis need</span>
+              <span className="text-[0.625rem] text-white/60">Ranked by README risk score</span>
             </div>
             <div className="p-3.5 rounded-xl bg-white/[0.07] border border-white/15 backdrop-blur-md">
               <span className="text-[0.6875rem] font-medium tracking-wide uppercase text-[#DDF4F1]/80 block">
@@ -187,7 +195,7 @@ export default async function SpendVsNeedPage({ searchParams }: PageProps) {
           </div>
 
           <div className="text-xs text-[var(--mist)] italic pt-2 border-t border-[var(--rule)]">
-            * Estimates generated via deterministic constraint ranking. Scenarios do not represent approved municipal appropriations.
+            * Estimates generated via deterministic constraint ranking. Scenario funding ranks roads with the passport five-axis model (different weights from the corridor risk score above). Scenarios do not represent approved municipal appropriations.
           </div>
         </div>
       </section>
@@ -201,53 +209,7 @@ export default async function SpendVsNeedPage({ searchParams }: PageProps) {
           <span className="text-xs text-[var(--mist)] font-mono">Showing {rankedRoads.length} ranked segments</span>
         </div>
 
-        <div className="rb-table-wrap border border-[var(--rule)] rounded-xl bg-[var(--card)] overflow-hidden">
-          <table className="rb-data-table w-full">
-            <thead>
-              <tr>
-                <th scope="col" className="text-center w-12">Rank</th>
-                <th scope="col">Road & Ward</th>
-                <th scope="col" className="text-center">Priority Score</th>
-                <th scope="col">Dimension Contribution</th>
-                <th scope="col">Recommended Method</th>
-                <th scope="col" className="text-right">Est Cost INR</th>
-                <th scope="col" className="text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rankedRoads.slice(0, 25).map((road) => (
-                <tr key={road.roadId} className="hover:bg-[var(--sheet)] transition-colors">
-                  <td className="text-center font-bold text-xs text-[var(--mist)] font-mono">#{road.rank}</td>
-                  <td>
-                    <div className="font-semibold text-xs text-[var(--ink)]">{road.roadName}</div>
-                    <Link href={`/wards/${wardSlug(road.ward)}`} className="text-[0.6875rem] text-[#064E4B] hover:underline font-mono">
-                      Ward {road.ward}
-                    </Link>
-                  </td>
-                  <td className="text-center">
-                    <span className="inline-block px-2 py-0.5 rounded font-bold font-mono text-xs bg-[var(--sheet)] text-[var(--ink)] border border-[var(--rule)]">
-                      {road.compositeScore} / 100
-                    </span>
-                  </td>
-                  <td className="text-[0.6875rem] text-[var(--mist)] font-mono">
-                    <div>Vuln: {road.dimensions.infrastructureVulnerability.score}, Safety: {road.dimensions.publicSafety.score}</div>
-                    <div>Deficit: {road.dimensions.serviceDeficit.score}, Burden: {road.dimensions.maintenanceBurden.score}</div>
-                  </td>
-                  <td className="text-xs font-medium text-[var(--ink)] max-w-xs">{road.recommendedIntervention}</td>
-                  <td className="text-right font-mono text-xs text-[var(--ink)] font-semibold">{formatInr(road.estCostInr)}</td>
-                  <td className="text-right">
-                    <Link
-                      href={`/roads/${road.roadId}`}
-                      className="ux4g-btn ux4g-btn-s ux4g-btn-outline-primary touch-target text-xs inline-flex items-center"
-                    >
-                      View Passport
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <CorridorPriorityTable rows={rankedRoads.slice(0, 25)} />
       </section>
     </article>
   );

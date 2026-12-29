@@ -116,7 +116,7 @@ describe("citizen accountability assistant service (12 scenarios)", () => {
     );
     expect(res.linkedIssueReference).toBeNull();
     expect(res.workOrderReferences).toHaveLength(0);
-    expect(res.answer).toContain("No records found");
+    expect(res.answer).toContain("No matching record was found");
   });
 
   it("9. Hindi query (मेरी शिकायत पर क्या हुआ?)", async () => {

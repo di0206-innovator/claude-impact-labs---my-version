@@ -2,6 +2,7 @@
 
 import { processCitizenAccountabilityQuery } from "@/lib/assistant/service";
 import type { AssistantLanguage, AssistantStructuredResponse } from "@/lib/assistant/types";
+import { clientIp } from "@/lib/client-ip";
 import { createComplaintIntelligenceEngine } from "@/lib/matching/engine";
 import { loadDataset } from "@/lib/rupee/load";
 
@@ -33,11 +34,14 @@ export async function askAssistantAction(
     const ds = loadDataset();
     const engine = getEngine();
 
+    // Per-visitor rate limit: without the IP every visitor shares one bucket.
+    const ip = await clientIp();
     const response = await processCitizenAccountabilityQuery(
       {
         query: query.trim(),
         complaintId: complaintId?.trim() || null,
         preferredLanguage,
+        clientIp: ip ?? undefined,
       },
       engine,
       ds,

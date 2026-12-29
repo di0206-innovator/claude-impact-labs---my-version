@@ -4,14 +4,14 @@ import Anthropic from "@anthropic-ai/sdk";
 import type { ToolContext } from "./tools/executor";
 import { executeAssistantTool } from "./tools/executor";
 import { ASSISTANT_TOOLS } from "./tools/definitions";
-import type { AssistantLanguage, AssistantStructuredResponse, EvidenceBundle } from "./types";
+import type { AnswerSource, AssistantLanguage, AssistantStructuredResponse, EvidenceBundle } from "./types";
 import { generateFactualFallbackAnswer, validateAndSanitizeResponse } from "./response-schema";
 import { isMockLLMEnabled, simulateMockLLMMessage } from "./mock-llm";
 import { createComplaintIntelligenceEngine } from "@/lib/matching/engine";
 import { loadDataset } from "@/lib/rupee/load";
 
-const PRIMARY_MODEL = process.env.ANTHROPIC_MODEL ?? "claude-sonnet-4-5";
-const FALLBACK_MODEL = "claude-haiku-4-5";
+const PRIMARY_MODEL = process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-6";
+const FALLBACK_MODEL = "claude-haiku-5-5";
 const TURN_TIMEOUT_MS = 8000;
 const TOTAL_BUDGET_MS = 25000;
 
@@ -26,13 +26,21 @@ RULES:
 5. NEVER accuse anyone of fraud, crime, or corruption; say "needs an explanation" and cite exact IDs and ₹ figures.
 6. Keep answers crisp, structured, and easy to read on a phone. Respond in the requested language (en, hi, or mr).`;
 
-export function hasAnthropicCredentials(allowMock = false): boolean {
-  if (process.env.VITEST && !allowMock && !isMockLLMEnabled()) return false;
-  return Boolean(
-    process.env.ANTHROPIC_API_KEY ||
-      process.env.ANTHROPIC_AUTH_TOKEN ||
-      isMockLLMEnabled() ||
-      allowMock,
+/** True when a live Anthropic key is configured (never logged or returned). */
+export function hasLiveAnthropicKey(): boolean {
+  return Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
+}
+
+/** Offline answer built only from the attached evidence bundle (no tool loop, no model). */
+function offlineEvidenceAnswer(evidence: EvidenceBundle, language: AssistantLanguage): AssistantStructuredResponse {
+  return validateAndSanitizeResponse(
+    {
+      answer: generateFactualFallbackAnswer(evidence, language),
+      responseLanguage: language,
+      answerSource: "offline-deterministic",
+    },
+    evidence,
+    language,
   );
 }
 
@@ -103,23 +111,17 @@ export async function queryClaudeAssistant(
     maxTurns = 5,
     useMock: explicitMock,
   } = options;
-  const useMock = explicitMock ?? isMockLLMEnabled();
+  const forcedMock = explicitMock ?? isMockLLMEnabled();
+  // No live key: answer deterministically and label it as offline, never as a live Claude answer.
+  const offline = !forcedMock && !hasLiveAnthropicKey();
+  if (offline && evidence) return offlineEvidenceAnswer(evidence, language);
+  const useMock = forcedMock || offline;
+  const answerSource: AnswerSource = useMock ? "offline-deterministic" : "live-claude";
   const effectiveToolCtx: ToolContext =
     toolCtx ?? {
       engine: createComplaintIntelligenceEngine(loadDataset()),
       dataset: loadDataset(),
     };
-
-  if (!hasAnthropicCredentials(useMock)) {
-    return validateAndSanitizeResponse(
-      {
-        answer: evidence ? generateFactualFallbackAnswer(evidence, language) : "No records found matching your query.",
-        responseLanguage: language,
-      },
-      evidence,
-      language,
-    );
-  }
 
   try {
     const client = useMock ? (null as unknown as Anthropic) : new Anthropic();
@@ -176,6 +178,7 @@ export async function queryClaudeAssistant(
           {
             answer: textContent,
             text: textContent,
+            answerSource,
             toolsUsed: usedTools,
             citations: isGeneral ? usedTools.map((t) => `tool:${t}`) : [],
             responseLanguage: language,
@@ -195,14 +198,16 @@ export async function queryClaudeAssistant(
           sanitized.citations = sanitized.evidenceSources;
         }
         sanitized.toolsUsed = usedTools;
+        sanitized.answerSource = answerSource;
         return sanitized;
       }
     }
 
     return validateAndSanitizeResponse(
       {
-        answer: evidence ? generateFactualFallbackAnswer(evidence, language) : "Query processing timed out.",
+        answer: evidence ? generateFactualFallbackAnswer(evidence, language) : "The assistant ran out of time before it could check every record. Try a narrower question.",
         responseLanguage: language,
+        answerSource: evidence ? "offline-deterministic" : "unavailable",
       },
       evidence,
       language,
@@ -211,8 +216,9 @@ export async function queryClaudeAssistant(
     console.error("Claude assistant invocation error, falling back to evidence template:", err);
     return validateAndSanitizeResponse(
       {
-        answer: evidence ? generateFactualFallbackAnswer(evidence, language) : "Unable to reach Claude right now. Please check your ANTHROPIC_API_KEY and try again.",
+        answer: evidence ? generateFactualFallbackAnswer(evidence, language) : "The assistant could not finish checking the records right now. Please try again shortly.",
         responseLanguage: language,
+        answerSource: evidence ? "offline-deterministic" : "unavailable",
       },
       evidence,
       language,

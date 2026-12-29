@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CitizenReportResult } from "@/components/track/CitizenReportResult";
+import { isReportId } from "@/lib/id";
+import { getReportPage } from "@/lib/queries";
 import { getRupee } from "@/lib/rupee/index";
 
 export const dynamic = "force-dynamic";
@@ -32,6 +35,11 @@ export default async function TrackPage({ searchParams }: PageProps) {
   const linkedWorkOrder = complaint
     ? ds.workOrders.find((w) => w.complaintIds.includes(complaint.id))
     : null;
+
+  // A citizen's own report carries an rpt_ id from the form's receipt screen.
+  const reportId = id?.trim().toLowerCase() ?? "";
+  const citizenReport =
+    !complaint && isReportId(reportId) ? await getReportPage(reportId) : null;
 
   return (
     <article className="shell rb-page py-6 sm:py-10 rb-motion-fade-in">
@@ -78,7 +86,7 @@ export default async function TrackPage({ searchParams }: PageProps) {
           </div>
 
           <div className="space-y-2">
-            <div className="text-xs font-semibold text-[var(--mist)]">Sample Real Records:</div>
+            <div className="text-xs font-semibold text-[var(--mist)]">Sample synthetic records (demo data):</div>
             <div className="flex flex-wrap gap-2">
               {QUICK_TRACK_SAMPLES.map((s) => (
                 <Link
@@ -99,7 +107,7 @@ export default async function TrackPage({ searchParams }: PageProps) {
             <div className="space-y-1">
               <h2 className="text-base font-bold text-[var(--ink)]">Complaint Lookup</h2>
               <p className="text-xs text-[var(--mist)]">
-                Enter your official BMC complaint reference number below.
+                Enter your BMC complaint reference (BMC25-…) or the report ID (rpt_…) from your receipt.
               </p>
             </div>
 
@@ -128,7 +136,7 @@ export default async function TrackPage({ searchParams }: PageProps) {
               </button>
             </form>
 
-            {queryId && !complaint && (
+            {queryId && !complaint && !citizenReport && (
               <div
                 role="alert"
                 className="p-4 rounded-lg border border-[var(--failed-border)] bg-[var(--failed-bg)] text-xs text-[var(--failed-ink)] space-y-1"
@@ -141,6 +149,7 @@ export default async function TrackPage({ searchParams }: PageProps) {
             )}
           </div>
 
+          {citizenReport && <CitizenReportResult data={citizenReport} />}
           {complaint && (
             <div className="p-6 sm:p-8 rounded-xl border border-[var(--rule)] bg-[var(--card)] shadow-sm rb-glass-card space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--rule)] pb-4">

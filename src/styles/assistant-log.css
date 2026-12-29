@@ -256,3 +256,24 @@
 @media (prefers-reduced-motion: reduce) {
   .rb-chat-dots > span { animation: none; opacity: 0.6; }
 }
+
+.rb-chat-sections {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.rb-chat-section-list {
+  margin: 0.25rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.rb-chat-offline {
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--vermilion, #b45309);
+  background: var(--ux4g-bg-neutral-elevated);
+  font-size: 0.875rem;
+  line-height: 1.4rem;
+}

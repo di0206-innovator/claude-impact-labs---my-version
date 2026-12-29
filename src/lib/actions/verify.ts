@@ -1,5 +1,6 @@
 "use server";
 
+import { getRupee } from "@/lib/rupee/index";
 import { getRepository } from "@/lib/repo/context";
 import type { CitizenObservationType } from "@/lib/repo/port";
 
@@ -36,6 +37,11 @@ export async function submitVerificationAction(
 
   if (!complaintId) {
     return { ok: false, error: "Complaint reference ID is required." };
+  }
+
+  const knownComplaint = getRupee().ds.complaints.some((c) => c.id.toUpperCase() === complaintId);
+  if (!knownComplaint) {
+    return { ok: false, error: "No municipal complaint matches that reference ID. Check it and try again." };
   }
 
   if (!VALID_OBSERVATIONS.has(observation as CitizenObservationType)) {

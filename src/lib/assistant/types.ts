@@ -51,8 +51,12 @@ export type EvidenceBundle = {
   auditFlags: string[];
 };
 
+/** Who produced the answer text: a live Claude call, the deterministic offline path, or nothing usable. */
+export type AnswerSource = "live-claude" | "offline-deterministic" | "unavailable";
+
 export type AssistantStructuredResponse = {
   answer: string;
+  answerSource?: AnswerSource;
   text?: string;
   responseLanguage: AssistantLanguage;
   complaintStatus: string;

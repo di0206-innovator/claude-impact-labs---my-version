@@ -39,6 +39,19 @@ describe("Persistent Verification via Server Action & Store", () => {
     }
   });
 
+  it("rejects a reference ID that matches no municipal complaint", async () => {
+    const formData = new FormData();
+    formData.set("complaintId", "ZZZ-000001");
+    formData.set("observation", "returned");
+
+    const result = await submitVerificationAction(formData);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toContain("No municipal complaint matches");
+    }
+    expect(await new MemoryRastabaazRepository().getVerificationsForComplaint("ZZZ-000001")).toEqual([]);
+  });
+
   it("successfully persists verification record via repository", async () => {
     const repo = new MemoryRastabaazRepository();
     const created = await repo.addVerification({

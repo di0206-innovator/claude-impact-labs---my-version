@@ -3,7 +3,9 @@ import Link from "next/link";
 import { BudgetFilterBar } from "@/components/budget/BudgetFilterBar";
 import { DisparitySummaryCards } from "@/components/budget/DisparitySummaryCards";
 import { RoadNeedTable } from "@/components/budget/RoadNeedTable";
+import { TrancheSimulator, type SimulatorRoad } from "@/components/budget/TrancheSimulator";
 import { WardDisparityTable } from "@/components/budget/WardDisparityTable";
+import { rankRoadPriorities } from "@/lib/passport/scenarios";
 import { getSpendVsNeedReport } from "@/lib/priority/score";
 import { formatInrShort } from "@/lib/rupee/format";
 
@@ -26,6 +28,16 @@ export default async function BudgetPage({ searchParams }: PageProps) {
   const currentSort = params.sort ?? "disparity";
 
   const report = getSpendVsNeedReport();
+  // Simulator input: corridors in README risk order, with the passport cost estimate and DLP flag.
+  const costByRoad = new Map(rankRoadPriorities().map((r) => [r.roadId, r.estCostInr]));
+  const simulatorRoads: SimulatorRoad[] = report.roads.map((r) => ({
+    roadId: r.roadId,
+    roadName: r.roadName,
+    ward: r.ward,
+    needRank: r.needRank,
+    underDlp: r.underDlp,
+    estCostInr: costByRoad.get(r.roadId) ?? 0,
+  }));
 
   let filteredWards = [...report.wards];
 
@@ -173,6 +185,9 @@ export default async function BudgetPage({ searchParams }: PageProps) {
       {/* High-Need Deficit Corridors */}
       <RoadNeedTable roads={report.roads} />
 
+      {/* Fixed tranche simulator */}
+      <TrancheSimulator roads={simulatorRoads} fullBudgetInr={report.metrics.totalBudgetInr} />
+
       {/* Stage 2 Callout */}
       <aside aria-label="Next Rupee Forward Allocation" className="p-4 rounded-xl border border-[var(--teal-deep)] bg-[#064E4B]/5 text-xs text-[var(--ink)] flex flex-wrap items-center justify-between gap-3 shadow-xs">
         <div>
@@ -198,8 +213,9 @@ export default async function BudgetPage({ searchParams }: PageProps) {
           Methodology & Civic Data Semantics
         </div>
         <p className="leading-relaxed">
-          Need scores are deterministically derived from: citizen complaint volume (30%), 30-day rework failures (25%),
+          Road risk scores are deterministic: open citizen complaints (30%), 30-day rework failures (25%),
           recorded road accidents (15%), chronic flood hotspots (15%), traffic intensity (10%), and hospital emergency routes (5%).
+          Ward need averages its road scores, then adds complaint volume, flood exposure and failure rate.
         </p>
         <p className="leading-relaxed italic">
           * Work order amounts represent billed figures rather than confirmed fiscal disbursements. All calculations are executed deterministically in TypeScript.

@@ -4,7 +4,11 @@ import { useId, useState } from "react";
 
 import type { AssistantLanguage } from "@/lib/assistant/types";
 
-const LANGS: Array<{ code: AssistantLanguage; short: string; name: string }> = [
+/** "auto" lets the server detect Hindi or Marathi from the question's script. */
+export type LanguageChoice = AssistantLanguage | "auto";
+
+const LANGS: Array<{ code: LanguageChoice; short: string; name: string }> = [
+  { code: "auto", short: "Auto", name: "Detect from my question" },
   { code: "en", short: "EN", name: "English" },
   { code: "hi", short: "हिं", name: "हिंदी" },
   { code: "mr", short: "मरा", name: "मराठी" },
@@ -30,8 +34,8 @@ export function ChatComposer({
   onQuery: (value: string) => void;
   complaintId: string;
   onComplaintId: (value: string) => void;
-  language: AssistantLanguage;
-  onLanguage: (value: AssistantLanguage) => void;
+  language: LanguageChoice;
+  onLanguage: (value: LanguageChoice) => void;
   busy: boolean;
   onSend: () => void;
   /** Docked under a conversation: one line until the person types more. */

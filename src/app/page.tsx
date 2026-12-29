@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
 import { SceneHero } from "@/components/landing/SceneHero";
 import { SceneMetrics } from "@/components/landing/SceneMetrics";
@@ -16,7 +17,16 @@ export const metadata: Metadata = {
     "Follow every rupee across Mumbai's 24 BMC wards — from pothole report to work order audit and 30-day road durability.",
 };
 
-export default function HomePage() {
+type HomePageProps = {
+  searchParams: Promise<{ type?: string | string[] }>;
+};
+
+/** Old /?type= deep links (condition chips) now open the report form at /report. */
+export default async function HomePage({ searchParams }: HomePageProps) {
+  const { type } = await searchParams;
+  const value = Array.isArray(type) ? type[0] : type;
+  if (value) redirect(`/report?type=${encodeURIComponent(value)}`);
+
   const rupee = getRupee();
   const { overview, flags } = rupee;
   const billedInrFormatted = formatInrShort(overview.spentInr);

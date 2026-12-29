@@ -53,6 +53,12 @@ export function SubmittedPanel({
           {copy.report}
         </a>
       </p>
+      <p className="ux4g-body-s-default ux4g-mt-s">
+        Reference <span className="font-mono">{reportId}</span>.{" "}
+        <a href={`/track?id=${encodeURIComponent(reportId)}`} className="ux4g-text-link-s">
+          Track this report
+        </a>
+      </p>
 
       <div className="rb-actionbar rb-actionbar-stack">
         <GovButton href={mapHref} className="w-full">

@@ -107,7 +107,24 @@ function synthesizeToolAnswer(
   }
 
   const { data } = toolResults[0];
+  if (typeof data.error === "string") {
+    return lang === "hi"
+      ? "इस नाम या आईडी का कोई रिकॉर्ड नहीं मिला।"
+      : "No matching record was found for that ID or name in the records.";
+  }
 
+  return cleanOfflineText(synthesizeFromData(data, lang));
+}
+
+/** Indian digit grouping (1,00,000) for rupee figures in offline answers. */
+const inr = (n: unknown) => Number(n).toLocaleString("en-IN");
+
+/** Offline answers use ₹ and plain text, the same as the live path. */
+function cleanOfflineText(text: string): string {
+  return text.replace(/\*\*/g, "").replace(/\bRs\.? (?=[\d,]+)/g, "₹");
+}
+
+function synthesizeFromData(data: Record<string, unknown>, lang: AssistantLanguage): string {
   // 1. Contractor rankings result
   if (data.contractors && Array.isArray(data.contractors)) {
     const top = data.contractors[0] as { name: string; overallScore: number; jobs: number; actualReopenRatePct: number };
@@ -124,7 +141,7 @@ function synthesizeToolAnswer(
   if (data.priorityRoads && Array.isArray(data.priorityRoads)) {
     const roads = data.priorityRoads.slice(0, 3) as Array<{ roadName: string; roadId: string; riskScore: number; underDlpFreeFix: boolean; estCostInr: number }>;
     const list = roads
-      .map((r, i) => `${i + 1}. **${r.roadName}** (${r.roadId}) - Risk: ${r.riskScore}/100${r.underDlpFreeFix ? " (Under DLP zero-cost)" : ` (Est: Rs ${r.estCostInr})`}`)
+      .map((r, i) => `${i + 1}. **${r.roadName}** (${r.roadId}) - Risk: ${r.riskScore}/100${r.underDlpFreeFix ? " (Under DLP zero-cost)" : ` (Est: ₹${inr(r.estCostInr)})`}`)
       .join("\n");
     if (lang === "mr") return `प्रभाग **${data.ward}** मध्ये पुढील निधीसाठी प्राधान्य रस्ते:\n${list}`;
     if (lang === "hi") return `वार्ड **${data.ward}** में अगले रुपये के लिए प्राथमिकता वाली सड़कें:\n${list}`;
@@ -135,19 +152,19 @@ function synthesizeToolAnswer(
   if (data.ward || data.cityTotalBudgetInr) {
     if (data.ward) {
       if (lang === "mr") {
-        return `प्रभाग **${data.ward}** (${data.name}) चा रस्ता अर्थसंकल्प रु. ${data.budgetInr} असून प्रत्यक्ष खर्च रु. ${data.spentInr} आहे. 30 दिवसांतील अपयश दर ${data.reopenRatePct}% आहे.`;
+        return `प्रभाग **${data.ward}** (${data.name}) चा रस्ता अर्थसंकल्प रु. ${inr(data.budgetInr)} असून प्रत्यक्ष खर्च रु. ${inr(data.spentInr)} आहे. 30 दिवसांतील अपयश दर ${data.reopenRatePct}% आहे.`;
       }
       if (lang === "hi") {
-        return `वार्ड **${data.ward}** (${data.name}) का सड़क बजट रु. ${data.budgetInr} और दर्ज खर्च रु. ${data.spentInr} है। 30 दिनों में विफलता दर ${data.reopenRatePct}% है।`;
+        return `वार्ड **${data.ward}** (${data.name}) का सड़क बजट रु. ${inr(data.budgetInr)} और दर्ज खर्च रु. ${inr(data.spentInr)} है। 30 दिनों में विफलता दर ${data.reopenRatePct}% है।`;
       }
-      return `Ward **${data.ward}** (${data.name}) has an allocated road budget of Rs ${data.budgetInr} and recorded billed spend of Rs ${data.spentInr} across ${data.orders} work orders. 30-day failure rate is ${data.reopenRatePct}% with ${data.flagCount} flagged bills.`;
+      return `Ward **${data.ward}** (${data.name}) has an allocated road budget of Rs ${inr(data.budgetInr)} and recorded billed spend of Rs ${inr(data.spentInr)} across ${data.orders} work orders. 30-day failure rate is ${data.reopenRatePct}% with ${data.flagCount} flagged bills.`;
     }
-    return `Across all 24 BMC wards, total monsoon road repair spend is Rs ${data.cityTotalSpentInr} across ${data.cityTotalOrders} work orders.`;
+    return `Across all 24 BMC wards, total monsoon road repair spend is Rs ${inr(data.cityTotalSpentInr)} across ${data.cityTotalOrders} work orders.`;
   }
 
   // 4. Audit flags
   if (data.totalMatchingFlags !== undefined) {
-    return `Found ${data.totalMatchingFlags} flagged work orders representing Rs ${data.totalAmountAtRiskInr} at risk requiring verification under BMC audit guidelines.`;
+    return `Found ${data.totalMatchingFlags} flagged work orders representing Rs ${inr(data.totalAmountAtRiskInr)} at risk requiring verification under BMC audit guidelines.`;
   }
 
   // 5. Complaint details
@@ -155,7 +172,7 @@ function synthesizeToolAnswer(
     return `Complaint **${data.id}** is recorded as **${data.status}** for road ${data.roadName || data.locality || "Mumbai"}.`;
   }
 
-  return JSON.stringify(data);
+  return "This question was checked against the records, but the offline assistant could not summarise that result. Open the linked table for the full figures.";
 }
 
 /**
@@ -217,7 +234,7 @@ export function simulateMockLLMMessage(
     content: [
       {
         type: "text",
-        text: "I am the Rastabaaz Civic Assistant. You can ask me about road complaints, contractor rankings, ward budgets, or priority road repairs.",
+        text: "Offline mode could not match this question to a records lookup. Try asking about contractor rankings, a ward's budget (for example F/S), the next rupee for a ward, or a complaint ID such as BMC25-000013.",
       },
     ],
     stop_reason: "end_turn",

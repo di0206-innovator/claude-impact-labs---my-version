@@ -26,6 +26,7 @@ export function validateAndSanitizeResponse(
   return {
     answer: safeAnswer,
     text: safeAnswer,
+    answerSource: raw.answerSource,
     responseLanguage: raw.responseLanguage ?? requestedLang,
     complaintStatus: evidence?.issueStatus ?? raw.complaintStatus ?? "Open",
     linkedIssueReference: evidence?.canonicalIssueId ?? raw.linkedIssueReference ?? null,

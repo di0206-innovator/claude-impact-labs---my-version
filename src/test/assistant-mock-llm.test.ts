@@ -174,7 +174,7 @@ describe("assistant mock LLM integration", () => {
         useMock: true,
       });
 
-      expect(res.answer).toContain("Ward **F/S**");
+      expect(res.answer).toContain("Ward F/S");
       expect(res.evidenceSources).toContain("tool:get_next_rupee_plan");
     });
 
@@ -186,7 +186,7 @@ describe("assistant mock LLM integration", () => {
         useMock: true,
       });
 
-      expect(res.answer).toContain("Ward **F/S**");
+      expect(res.answer).toContain("Ward F/S");
       expect(res.evidenceSources).toContain("tool:get_ward_summary");
     });
   });
