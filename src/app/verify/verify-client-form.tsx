@@ -138,14 +138,14 @@ export function VerifyClientForm({
           {OBS_OPTIONS.map(([val, title, desc], idx) => (
             <label
               key={val}
-              className="flex items-start gap-3 p-3.5 rounded-lg border border-[var(--rule)] bg-[var(--canvas)] cursor-pointer hover:bg-[var(--sheet)] hover:border-[var(--rule-firm)] transition-colors"
+              className="flex min-h-[44px] items-center gap-3 p-3.5 rounded-lg border border-[var(--rule)] bg-[var(--canvas)] cursor-pointer hover:bg-[var(--sheet)] hover:border-[var(--rule-firm)] transition-colors"
             >
               <input
                 type="radio"
                 name="observation"
                 value={val}
                 defaultChecked={idx === 0}
-                className="mt-0.5 accent-[var(--vermilion)]"
+                className="h-[18px] w-[18px] shrink-0 accent-[var(--vermilion)]"
               />
               <div className="space-y-0.5">
                 <strong className="block text-[var(--ink)]">{title}</strong>

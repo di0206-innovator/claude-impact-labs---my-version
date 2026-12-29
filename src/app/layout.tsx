@@ -7,6 +7,7 @@ import { siteOrigin } from "@/lib/site-url";
 import { jetBrainsMono, newsreader, plusJakartaSans } from "./fonts";
 import "./globals.css";
 import "../styles/mobile-screens.css";
+import "../styles/route-fixes.css";
 
 const title = "Rastabaaz";
 const description =

@@ -185,7 +185,7 @@ export default async function RoadExplorerPage({ searchParams }: PageProps) {
 
         <RoadMobileCards roads={visibleRoads} />
 
-        <div className="rb-table-wrap hidden md:block">
+        <div className="rb-table-wrap rb-fit-tables hidden md:block">
           <table className="rb-data-table">
             <thead>
               <tr>

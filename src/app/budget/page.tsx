@@ -179,11 +179,15 @@ export default async function BudgetPage({ searchParams }: PageProps) {
           currentSort={currentSort}
         />
 
-        <WardDisparityTable wards={filteredWards} />
+        <div className="rb-fit-tables">
+          <WardDisparityTable wards={filteredWards} />
+        </div>
       </section>
 
       {/* High-Need Deficit Corridors */}
-      <RoadNeedTable roads={report.roads} />
+      <div className="rb-fit-tables">
+        <RoadNeedTable roads={report.roads} />
+      </div>
 
       {/* Fixed tranche simulator */}
       <TrancheSimulator roads={simulatorRoads} fullBudgetInr={report.metrics.totalBudgetInr} />

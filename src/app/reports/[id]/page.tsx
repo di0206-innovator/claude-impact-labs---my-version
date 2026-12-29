@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { ReportStory } from "@/components/report/ReportStory";
 import { RoadTrailCard } from "@/components/report/RoadTrailCard";
 import { ShareBar } from "@/components/share/ShareBar";
+import { SAMPLE_PHOTO_PATTERN } from "@/lib/photo-limits";
+import { getRepository } from "@/lib/repo/context";
 import { getReportPage } from "@/lib/queries";
 import { reportHeadline } from "@/lib/place-name";
 import { reportAside } from "@/lib/report-copy";
@@ -41,6 +43,17 @@ export async function generateMetadata({
   };
 }
 
+/**
+ * Stored sample photos are drawn stand-ins. They are linked directly: the photo
+ * route answers them with a 307, which browsers do not render in an <img>.
+ */
+async function reportPhotoSrc(id: string): Promise<string | null> {
+  const stored = await getRepository().getReportPhoto(id);
+  if (!stored) return null;
+  if (SAMPLE_PHOTO_PATTERN.test(stored)) return stored;
+  return `/reports/${id}/photo`;
+}
+
 export default async function ReportPage({ params }: PageProps) {
   const { id } = await params;
   const data = await loadReportPage(id);
@@ -54,6 +67,7 @@ export default async function ReportPage({ params }: PageProps) {
   );
   const shareText = `${shareTitle}. ${reportAside(data.report, data.location)}`;
   const trail = getRoadTrail(data.location.roadId);
+  const photoSrc = await reportPhotoSrc(id);
 
   return (
     <article className="shell rb-report-page min-w-0 py-6 sm:py-10">
@@ -64,6 +78,7 @@ export default async function ReportPage({ params }: PageProps) {
         history={data.history}
         similar={data.similar}
         connectedCount={data.connectedCount}
+        photoSrc={photoSrc}
       />
       {/* The road card answers "who fixed it and what was paid"; the ask card stands in without a road record. */}
       {trail ? (

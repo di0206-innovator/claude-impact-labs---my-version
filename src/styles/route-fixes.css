@@ -1,0 +1,48 @@
+/*
+ * Route-level fixes: report form footer on phones, and data tables at tablet
+ * widths. Imported once from the root layout (see the lead's import line).
+ */
+
+/* Report form: keep the Continue/Send bar above the bottom tab bar at every
+   scroll position on phones. Sticky alone sat under the tab bar at scroll 0. */
+@media (max-width: 47.99rem) {
+  .rb-report > .rb-actionbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--tabbar-h, 0px);
+    margin: 0;
+    z-index: 30;
+  }
+
+  /* The page fade-in holds a transform (fill-mode both), which makes the fixed
+     bar relative to the article instead of the viewport. */
+  .rb-motion-fade-in:has(.rb-report) {
+    animation: none !important;
+  }
+
+  .rb-report {
+    padding-bottom: calc(var(--tabbar-h, 0px) + 5.5rem);
+  }
+}
+
+/* Tablet widths (640–1024px): tighter cells so the budget, roads and contractor
+   tables fit or scroll inside their own wrapper without clipping the last column. */
+@media (min-width: 40rem) and (max-width: 64rem) {
+  .rb-fit-tables .rb-data-table th,
+  .rb-fit-tables .rb-data-table td {
+    padding: 0.5rem 0.4rem;
+  }
+
+  .rb-fit-tables .rb-data-table th {
+    font-size: 0.6875rem;
+    letter-spacing: 0;
+    white-space: normal;
+    line-height: 1.25;
+  }
+
+  .rb-fit-tables .rb-data-table td {
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+}

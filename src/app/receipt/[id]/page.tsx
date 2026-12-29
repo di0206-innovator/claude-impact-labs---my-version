@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { PrintButton } from "@/components/passport/PrintButton";
+import { isReportId } from "@/lib/id";
 import { getPotholeReceipt } from "@/lib/passport/receipt";
 import { formatInr } from "@/lib/rupee/format";
 
@@ -14,6 +15,7 @@ type PageProps = {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
+  if (isReportId(id)) return { title: "Citizen report" };
   const receipt = getPotholeReceipt(id);
   if (!receipt) return { title: "Receipt Not Found" };
   return {
@@ -24,6 +26,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function PotholeReceiptPage({ params }: PageProps) {
   const { id } = await params;
+  // Citizen submissions carry an rpt_ id; their record lives on the report page.
+  if (isReportId(id)) redirect(`/reports/${id}`);
   const receipt = getPotholeReceipt(id);
   if (!receipt) notFound();
 

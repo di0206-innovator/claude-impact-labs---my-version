@@ -25,13 +25,25 @@ type ReportStoryProps = {
   history: PlaceHistoryEvent[];
   similar: ReportListItem[];
   connectedCount: number;
+  /**
+   * Where the photo comes from. A string is the image URL; null means no photo
+   * is stored, so the page says so instead of drawing a broken image.
+   */
+  photoSrc?: string | null;
 };
 
 /**
  * One report: what was seen and where, the photo, then the place it belongs
  * to with its latest other reports. The full list lives on the place page.
  */
-export function ReportStory({ report, location, place, history, connectedCount }: ReportStoryProps) {
+export function ReportStory({
+  report,
+  location,
+  place,
+  history,
+  connectedCount,
+  photoSrc,
+}: ReportStoryProps) {
   const issue = ISSUE_TYPE_LABELS[report.issueType];
   const headline = reportHeadline(issue, location.street, location.name);
   const placeHref = `/places/${location.slug}?report=${report.id}`;
@@ -82,8 +94,14 @@ export function ReportStory({ report, location, place, history, connectedCount }
 
       <figure className="rb-report-photo">
         {/* The photo is a separate request so this page's payload stays small. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`/reports/${report.id}/photo`} alt={headline} />
+        {photoSrc === null ? (
+          <p className="rb-report-photo-missing" role="note">
+            Photo unavailable. No photo is stored for this report.
+          </p>
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={photoSrc ?? `/reports/${report.id}/photo`} alt={headline} />
+        )}
         <figcaption>
           {location.street}, {location.ward}
           {report.photoIsIllustration ? ". Illustration. No photo was supplied with this report." : ""}

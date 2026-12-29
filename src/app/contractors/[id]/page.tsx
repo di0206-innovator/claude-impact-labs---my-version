@@ -50,7 +50,7 @@ export default async function ContractorPage({ params, searchParams }: Props) {
   const basePath = `/contractors/${card.id}`;
 
   return (
-    <div className="shell rb-page py-6 sm:py-10 space-y-8 rb-cdetail rb-motion-fade-in">
+    <div className="shell rb-page py-6 sm:py-10 space-y-8 rb-cdetail rb-fit-tables rb-motion-fade-in">
       <nav className="ux4g-breadcrumb ux4g-breadcrumb-divider" aria-label="Breadcrumb">
         <ol className="ux4g-breadcrumb-list flex">
           <li className="ux4g-breadcrumb-item">

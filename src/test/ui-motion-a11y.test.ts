@@ -5,12 +5,8 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import AppLoading from "@/app/loading";
 import MapLoading from "@/app/map/loading";
 import AssistantLoading from "@/app/assistant/loading";
-import WardLoading from "@/app/wards/[code]/loading";
-import RoadLoading from "@/app/roads/[roadId]/loading";
-import ContractorLoading from "@/app/contractors/[id]/loading";
 import { SceneHero } from "@/components/landing/SceneHero";
 import { SceneMetrics } from "@/components/landing/SceneMetrics";
 import { ScenePillars } from "@/components/landing/ScenePillars";
@@ -105,15 +101,10 @@ describe("reduced-motion & 60fps CSS invariants", () => {
 });
 
 describe("loading skeletons & dynamic map fallbacks", () => {
-  it("renders accessible status skeletons for all route loading boundaries", () => {
-    const loaders = [
-      AppLoading,
-      MapLoading,
-      AssistantLoading,
-      WardLoading,
-      RoadLoading,
-      ContractorLoading,
-    ];
+  it("renders accessible status skeletons for the remaining route loading boundaries", () => {
+    // Detail routes (wards, roads, contractors) and the root have no loading.tsx:
+    // a Suspense fallback makes notFound() answer 200 instead of 404.
+    const loaders = [MapLoading, AssistantLoading];
     for (const Loader of loaders) {
       const { unmount } = render(React.createElement(Loader));
       const status = screen.getByRole("status");
