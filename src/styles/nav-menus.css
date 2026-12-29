@@ -70,13 +70,15 @@
     color: var(--mint-tint);
   }
 
-  /* Signal Vermilion pill CTA */
-  .rb-nav-cta-icon {
-    display: none;
-  }
+  /* Signal Vermilion pill CTA: label on desktop, icon-only on mobile (nav.css). */
+  @media (min-width: 48rem) {
+    .rb-nav-cta-icon {
+      display: none;
+    }
 
-  .rb-nav-cta-label {
-    display: inline;
+    .rb-nav-cta-label {
+      display: inline;
+    }
   }
 
   .rb-cta-vermilion {

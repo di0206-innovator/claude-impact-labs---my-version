@@ -1,11 +1,12 @@
 /* Hallmark · theme: civic-intelligence · genre: swiss-editorial · floor: verified */
 /* Site nav & footer styling. Floating translucent glass pill nav with dual-circle logo, 5 links, More menu, and Signal Vermilion CTA. */
 
-:root {
-  --tabbar-h: 0px;
-}
-
 @layer components {
+  /* Default lives inside the layer so the mobile override below can win (unlayered rules always beat layered ones). */
+  :root {
+    --tabbar-h: 0px;
+  }
+
   .rb-header {
     position: sticky;
     top: 0;
