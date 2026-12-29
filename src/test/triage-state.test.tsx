@@ -32,7 +32,7 @@ describe("useTriageOverrides", () => {
   });
 
   it("saves each click once, even under StrictMode", async () => {
-    const setItem = vi.spyOn(window.localStorage, "setItem");
+    const setItem = vi.spyOn(Storage.prototype, "setItem");
     render(
       <StrictMode>
         <Probe scope="A" />
