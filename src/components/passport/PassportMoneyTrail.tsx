@@ -34,7 +34,7 @@ export function PassportMoneyTrail({ data }: { data: RoadPassportData }) {
       <div className="space-y-3">
         <h3 className="ux4g-body-m-strong text-[var(--ink)]">Spend by Repair Method</h3>
         <div className="rb-table-wrap">
-          <table className="rb-data-table">
+          <table className="rb-data-table rb-stack w-full">
             <thead>
               <tr>
                 <th scope="col">Repair Method</th>
@@ -46,10 +46,10 @@ export function PassportMoneyTrail({ data }: { data: RoadPassportData }) {
             <tbody>
               {methodBreakdown.map((m) => (
                 <tr key={m.method}>
-                  <td className="font-medium text-[var(--ink)]">{m.method}</td>
-                  <td className="text-right text-[var(--mist)]">{m.orders}</td>
-                  <td className="text-right font-mono text-[var(--ink)]">{formatInr(m.billedInr)}</td>
-                  <td className="text-right">
+                  <td className="font-medium text-[var(--ink)] rb-full">{m.method}</td>
+                  <td data-label="Orders" className="text-right text-[var(--mist)]">{m.orders}</td>
+                  <td data-label="Billed INR" className="text-right font-mono text-[var(--ink)]">{formatInr(m.billedInr)}</td>
+                  <td data-label="30d Reopen %" className="text-right">
                     <span className={m.reopenRate >= 0.25 ? "text-[var(--failed-ink)] font-semibold" : "text-[var(--ink)]"}>
                       {Math.round(m.reopenRate * 100)}%
                     </span>
@@ -64,7 +64,7 @@ export function PassportMoneyTrail({ data }: { data: RoadPassportData }) {
       <div className="space-y-3">
         <h3 className="ux4g-body-m-strong text-[var(--ink)]">Spend by Contractor</h3>
         <div className="rb-table-wrap">
-          <table className="rb-data-table">
+          <table className="rb-data-table rb-stack w-full">
             <thead>
               <tr>
                 <th scope="col">Contractor</th>
@@ -76,10 +76,10 @@ export function PassportMoneyTrail({ data }: { data: RoadPassportData }) {
             <tbody>
               {contractorBreakdown.map((c) => (
                 <tr key={c.contractorId}>
-                  <td className="font-medium text-[var(--ink)]">{c.contractorName}</td>
-                  <td className="text-right text-[var(--mist)]">{c.orders}</td>
-                  <td className="text-right font-mono text-[var(--ink)]">{formatInr(c.billedInr)}</td>
-                  <td className="text-right">
+                  <td className="font-medium text-[var(--ink)] rb-full">{c.contractorName}</td>
+                  <td data-label="Orders" className="text-right text-[var(--mist)]">{c.orders}</td>
+                  <td data-label="Billed INR" className="text-right font-mono text-[var(--ink)]">{formatInr(c.billedInr)}</td>
+                  <td data-label="30d Reopen %" className="text-right">
                     <span className={c.reopenRate >= 0.25 ? "text-[var(--failed-ink)] font-semibold" : "text-[var(--ink)]"}>
                       {Math.round(c.reopenRate * 100)}%
                     </span>

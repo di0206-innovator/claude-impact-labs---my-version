@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { siteOrigin } from "@/lib/site-url";
 import { jetBrainsMono, newsreader, plusJakartaSans } from "./fonts";
 import "./globals.css";
+import "../styles/mobile-screens.css";
 
 const title = "Rastabaaz";
 const description =

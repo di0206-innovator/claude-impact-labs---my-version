@@ -127,7 +127,7 @@ export function DisparitySummaryCards({ metrics }: Props) {
               <span className="text-[var(--mist)] block text-[0.6875rem]">Greatest Deficit:</span>
               <Link
                 href={`/wards/${wardSlug(metrics.maxDeficitWard.wardCode)}`}
-                className="font-semibold text-rose-600 dark:text-rose-400 hover:underline inline-flex items-center gap-1"
+                className="rb-tap-link font-semibold text-rose-600 dark:text-rose-400 hover:underline inline-flex items-center gap-1"
               >
                 Ward {metrics.maxDeficitWard.wardCode} ({metrics.maxDeficitWard.wardName})
               </Link>
@@ -139,7 +139,7 @@ export function DisparitySummaryCards({ metrics }: Props) {
               <span className="text-[var(--mist)] block text-[0.6875rem]">Greatest Surplus:</span>
               <Link
                 href={`/wards/${wardSlug(metrics.maxSurplusWard.wardCode)}`}
-                className="font-semibold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1"
+                className="rb-tap-link font-semibold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1"
               >
                 Ward {metrics.maxSurplusWard.wardCode} ({metrics.maxSurplusWard.wardName})
               </Link>

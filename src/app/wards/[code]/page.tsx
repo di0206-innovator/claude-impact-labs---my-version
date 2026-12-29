@@ -213,7 +213,7 @@ export default async function WardPage({ params, searchParams }: PageProps) {
           )}
         </div>
         <p className="text-xs pt-2">
-          <Link href="/contractors" className="text-[var(--enamel)] hover:underline font-medium">All contractor scorecards →</Link>
+          <Link href="/contractors" className="rb-tap-link text-[var(--enamel)] hover:underline font-medium">All contractor scorecards →</Link>
         </p>
       </section>
 

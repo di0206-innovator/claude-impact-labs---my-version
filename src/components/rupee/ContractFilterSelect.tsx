@@ -23,7 +23,7 @@ export function ContractFilterSelect({
       </label>
       <select
         id={id}
-        className="rb-filter-select touch-target"
+        className="rb-filter-select touch-target min-h-11"
         value={value}
         onChange={(event) => {
           const next = options.find((o) => o.key === event.target.value);

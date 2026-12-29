@@ -165,7 +165,7 @@ export function WardDisparityTable({ wards }: Props) {
         </span>
         <Link
           href="/spend-vs-need"
-          className="text-[var(--teal-deep)] font-semibold hover:underline inline-flex items-center gap-1"
+          className="rb-tap-link text-[var(--teal-deep)] font-semibold hover:underline inline-flex items-center gap-1"
         >
           Open Stage 2 Simulator →
         </Link>

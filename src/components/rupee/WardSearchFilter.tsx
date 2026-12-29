@@ -40,7 +40,7 @@ export function WardSearchFilter({ total }: { total: number }) {
           <button
             type="button"
             onClick={() => setQuery("")}
-            className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[36px] px-2.5 text-xs font-semibold text-[var(--teal-deep)] hover:bg-[var(--mint-tint)] rounded-md"
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-11 px-2.5 text-xs font-semibold text-[var(--teal-deep)] hover:bg-[var(--mint-tint)] rounded-md"
           >
             Clear
           </button>

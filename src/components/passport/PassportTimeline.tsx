@@ -112,7 +112,7 @@ export function PassportTimeline({ workOrders }: { workOrders: PassportWorkOrder
                   <Link
                     key={cid}
                     href={`/receipt/${cid}`}
-                    className="font-mono text-[var(--enamel)] hover:underline"
+                    className="rb-tap-link font-mono text-[var(--enamel)] hover:underline"
                   >
                     {cid}
                   </Link>

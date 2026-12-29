@@ -138,13 +138,13 @@ export default async function RoadExplorerPage({ searchParams }: PageProps) {
           name="q"
           defaultValue={params.q ?? ""}
           placeholder="Search road name or ID (e.g. Swami Vivekananda, RD0001)..."
-          className="ux4g-input w-full sm:flex-1 sm:min-w-[16rem] py-2.5 px-3.5 text-sm rounded-lg border border-[var(--rule)] bg-[var(--card)] text-[var(--ink)] focus:border-[var(--teal-deep)]"
+          className="ux4g-input min-h-11 w-full sm:flex-1 sm:min-w-[16rem] py-2.5 px-3.5 text-sm rounded-lg border border-[var(--rule)] bg-[var(--card)] text-[var(--ink)] focus:border-[var(--teal-deep)]"
         />
         <div className="flex items-center gap-2">
           <select
             name="ward"
             defaultValue={params.ward ?? ""}
-            className="ux4g-select flex-1 sm:flex-initial py-2.5 px-3.5 text-sm rounded-lg border border-[var(--rule)] bg-[var(--card)] text-[var(--ink)] focus:border-[var(--teal-deep)]"
+            className="ux4g-select min-h-11 flex-1 sm:flex-initial py-2.5 px-3.5 text-sm rounded-lg border border-[var(--rule)] bg-[var(--card)] text-[var(--ink)] focus:border-[var(--teal-deep)]"
           >
             <option value="">All Wards ({allWards.length})</option>
             {allWards.map((w) => (

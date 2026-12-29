@@ -127,7 +127,7 @@ export function WardEngineerQueue({ wardCode, wardName, items, className = "" }:
             id={`cat-filter-${wardCode}`}
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="ux4g-input py-1 px-2 text-xs rounded border border-[var(--rule)] bg-[var(--card)] text-[var(--ink)]"
+            className="ux4g-input min-h-11 sm:min-h-0 py-1 px-2 text-xs rounded border border-[var(--rule)] bg-[var(--card)] text-[var(--ink)]"
           >
             <option value="all">All Categories</option>
             <option value="potential_dlp_conflict">DLP Conflicts</option>
@@ -141,7 +141,7 @@ export function WardEngineerQueue({ wardCode, wardName, items, className = "" }:
             id={`status-filter-${wardCode}`}
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="ux4g-input py-1 px-2 text-xs rounded border border-[var(--rule)] bg-[var(--card)] text-[var(--ink)]"
+            className="ux4g-input min-h-11 sm:min-h-0 py-1 px-2 text-xs rounded border border-[var(--rule)] bg-[var(--card)] text-[var(--ink)]"
           >
             <option value="all">All Statuses</option>
             <option value="new">New</option>

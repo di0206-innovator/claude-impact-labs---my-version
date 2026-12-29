@@ -83,7 +83,7 @@ export default async function ActionQueuePage({ searchParams }: PageProps) {
             id="queue-ward-select"
             name="ward"
             defaultValue={params.ward ?? ""}
-            className="ux4g-input py-1.5 px-2.5 text-xs rounded border border-[var(--rule)] bg-[var(--card)] text-[var(--ink)]"
+            className="ux4g-input min-h-11 sm:min-h-0 py-1.5 px-2.5 text-xs rounded border border-[var(--rule)] bg-[var(--card)] text-[var(--ink)]"
           >
             <option value="">All 24 Wards</option>
             {allWards.map((w) => (

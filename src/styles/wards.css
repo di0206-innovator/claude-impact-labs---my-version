@@ -73,11 +73,18 @@
 .rb-rank-no[data-top="true"] { background: var(--lane); color: var(--asphalt); }
 .rb-rank-main { display: grid; flex: 1; gap: 0.375rem; min-width: 0; }
 .rb-rank-title {
-  overflow: hidden;
   font-size: 1rem;
   line-height: 1.375rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+}
+
+/* Phones: a long ward name wraps instead of running past the card edge. */
+@media (min-width: 40rem) {
+  .rb-rank-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 .rb-rank-name { color: var(--ux4g-text-neutral-secondary); font-size: 0.875rem; }
 .rb-rank-sub { color: var(--ux4g-text-neutral-secondary); font-size: 0.8125rem; }

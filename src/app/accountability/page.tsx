@@ -137,7 +137,7 @@ export default async function AccountabilityPage({ searchParams }: PageProps) {
         </div>
 
         <div className="rb-table-wrap">
-          <table className="rb-data-table">
+          <table className="rb-data-table rb-stack w-full">
             <thead>
               <tr>
                 <th scope="col">Work Order</th>
@@ -152,34 +152,34 @@ export default async function AccountabilityPage({ searchParams }: PageProps) {
             <tbody>
               {displayedFlags.map((flag) => (
                 <tr key={`${flag.workOrderId}_${flag.kind}`} className="hover:bg-[rgba(6,78,75,0.02)] transition-colors">
-                  <td>
+                  <td className="rb-full">
                     <div className="font-mono text-xs font-bold text-[var(--ink)]">{flag.workOrderId}</div>
                     <div className="text-[0.6875rem] text-[var(--mist)] font-mono">{flag.completedAt}</div>
                   </td>
-                  <td>
+                  <td data-label="Road & Ward">
                     <div className="font-medium text-xs text-[var(--ink)]">{flag.roadName}</div>
                     <Link href={`/wards/${wardSlug(flag.ward)}`} className="text-[0.6875rem] text-[var(--enamel)] hover:underline font-medium">
                       Ward {flag.ward}
                     </Link>
                   </td>
-                  <td>
+                  <td data-label="Contractor">
                     <Link href={`/contractors/${flag.contractorId}`} className="text-xs text-[var(--enamel)] hover:underline">
                       {flag.contractorName}
                     </Link>
                   </td>
-                  <td className="text-xs text-[var(--mist)] max-w-sm">
+                  <td data-label="Audit Reason" className="text-xs text-[var(--mist)] max-w-sm">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       {flag.kind === "paid_under_dlp" && <span className="rb-dlp-flag">DLP Conflict</span>}
                       <span>{flag.reason}</span>
                     </div>
                   </td>
-                  <td className="text-right font-mono text-xs text-[var(--ink)]">
+                  <td data-label="Billed INR" className="text-right font-mono text-xs text-[var(--ink)]">
                     {formatInr(flag.costInr)}
                   </td>
-                  <td className="text-right font-mono text-xs font-bold text-[var(--failed-ink)]">
+                  <td data-label="At Risk INR" className="text-right font-mono text-xs font-bold text-[var(--failed-ink)]">
                     {formatInr(flag.amountAtRiskInr)}
                   </td>
-                  <td className="text-right">
+                  <td data-label="Action" className="text-right rb-action">
                     <Link
                       href={`/roads/${flag.roadId}`}
                       className="ux4g-btn ux4g-btn-s ux4g-btn-outline-primary touch-target text-xs inline-flex items-center"

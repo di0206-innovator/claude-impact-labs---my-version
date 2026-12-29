@@ -1,0 +1,63 @@
+/* Mobile-first pass for the data screens (wards, budget, roads, contractors, admin).
+ * Base rules target phones (360-430px); wider screens add to them. */
+
+/* Tap targets: links inside stacked table rows and ward chips reach 44px tall. */
+.rb-stack a,
+.rb-stack button,
+.rb-stack summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  box-sizing: border-box;
+}
+
+/* The row action (Ward Ledger / Passport) takes the full card width. */
+.rb-stack .rb-action {
+  grid-column: 1 / -1;
+}
+
+.rb-stack .rb-action > a {
+  width: 100%;
+  justify-content: center;
+}
+
+@media (min-width: 40rem) {
+  .rb-stack a,
+  .rb-stack button,
+  .rb-stack summary {
+    min-height: 0;
+    min-width: 0;
+  }
+
+  .rb-stack .rb-action > a {
+    width: auto;
+  }
+}
+
+/* Road or ward title first in each stacked card, whatever its column order. */
+.rb-stack .rb-title {
+  grid-column: 1 / -1;
+  order: -1;
+}
+
+/* Inline text links (complaint IDs, "Ward G/S", "Open Stage 2") reach 44px tall on phones. */
+.rb-tap-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+@media (min-width: 40rem) {
+  .rb-tap-link {
+    min-height: 0;
+    align-items: normal;
+  }
+}
+
+/* The budget slider's thumb is a 44px target on phones; the track stays thin. */
+@media (max-width: 39.99rem) {
+  .rb-budget-range {
+    min-height: 2.75rem;
+  }
+}

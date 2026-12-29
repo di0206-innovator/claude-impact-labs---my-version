@@ -145,7 +145,7 @@ export default function OverviewPage() {
         </div>
 
         <div className="rb-table-wrap">
-          <table className="rb-data-table">
+          <table className="rb-data-table rb-stack w-full">
             <thead>
               <tr>
                 <th scope="col">Ward</th>
@@ -160,7 +160,7 @@ export default function OverviewPage() {
             <tbody>
               {overview.wards.map((w) => (
                 <tr key={w.code} className="hover:bg-[rgba(6,78,75,0.02)] transition-colors">
-                  <td>
+                  <td className="rb-full">
                     <div className="flex items-center gap-2">
                       <span className={`rb-status-dot ${w.reopenRate >= 0.25 ? "rb-status-dot-failed" : w.flagCount > 0 ? "rb-status-dot-flagged" : "rb-status-dot-held"}`} aria-hidden="true" />
                       <div>
@@ -171,20 +171,20 @@ export default function OverviewPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="text-xs text-[var(--mist)]">{ds.wards.find((d) => d.code === w.code)?.zone}</td>
-                  <td className="text-right font-mono text-xs font-semibold text-[var(--ink)]">{formatInr(w.spentInr)}</td>
-                  <td className="text-right font-mono text-xs text-[var(--mist)]">{formatInr(w.budgetInr)}</td>
-                  <td className="text-right text-xs font-mono">
+                  <td data-label="Zone" className="text-xs text-[var(--mist)]">{ds.wards.find((d) => d.code === w.code)?.zone}</td>
+                  <td data-label="Billed INR" className="text-right font-mono text-xs font-semibold text-[var(--ink)]">{formatInr(w.spentInr)}</td>
+                  <td data-label="Budget INR" className="text-right font-mono text-xs text-[var(--mist)]">{formatInr(w.budgetInr)}</td>
+                  <td data-label="Reopen %" className="text-right text-xs font-mono">
                     <span className={w.reopenRate >= 0.25 ? "text-[var(--failed-ink)] font-bold" : "text-[var(--ink)]"}>
                       {Math.round(w.reopenRate * 100)}%
                     </span>
                   </td>
-                  <td className="text-right text-xs font-mono">
+                  <td data-label="Flags" className="text-right text-xs font-mono">
                     <span className={w.flagCount > 0 ? "text-[var(--flagged-ink)] font-semibold" : "text-[var(--mist)]"}>
                       {w.flagCount}
                     </span>
                   </td>
-                  <td className="text-right">
+                  <td data-label="Action" className="text-right rb-action">
                     <Link
                       href={`/wards/${wardSlug(w.code)}`}
                       className="ux4g-btn ux4g-btn-s ux4g-btn-outline-primary touch-target text-xs inline-flex items-center"

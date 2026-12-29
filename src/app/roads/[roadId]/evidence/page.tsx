@@ -81,7 +81,7 @@ export default async function EvidencePackPage({ params }: PageProps) {
           Financial & Repair History
         </h2>
         <div className="rb-table-wrap">
-          <table className="rb-data-table">
+          <table className="rb-data-table rb-stack w-full">
             <thead>
               <tr>
                 <th scope="col">Work Order</th>
@@ -96,23 +96,23 @@ export default async function EvidencePackPage({ params }: PageProps) {
             <tbody>
               {pack.workOrders.map((wo) => (
                 <tr key={wo.id} className="hover:bg-[var(--sheet)] transition-colors">
-                  <td className="font-mono font-bold text-xs">{wo.id}</td>
-                  <td className="text-xs font-medium">{wo.contractor}</td>
-                  <td className="text-xs text-[var(--mist)]">{wo.method}</td>
-                  <td className="text-right font-mono text-xs font-semibold text-[var(--ink)]">
+                  <td className="font-mono font-bold text-xs rb-full">{wo.id}</td>
+                  <td data-label="Contractor" className="text-xs font-medium">{wo.contractor}</td>
+                  <td data-label="Method" className="text-xs text-[var(--mist)]">{wo.method}</td>
+                  <td data-label="Billed INR" className="text-right font-mono text-xs font-semibold text-[var(--ink)]">
                     {formatInr(wo.costBilledInr)}
                   </td>
-                  <td className="text-right font-mono text-xs text-[var(--mist)]">
+                  <td data-label="Benchmark INR" className="text-right font-mono text-xs text-[var(--mist)]">
                     {formatInr(wo.expectedCostInr)}
                   </td>
-                  <td className="text-center text-xs">
+                  <td data-label="SLA Met" className="text-center text-xs">
                     {wo.slaMet === "YES" ? (
                       <span className="rb-chip rb-chip-held text-[0.625rem]">Met</span>
                     ) : (
                       <span className="rb-chip rb-chip-failed text-[0.625rem]">Missed</span>
                     )}
                   </td>
-                  <td className="text-center text-xs">
+                  <td data-label="Reopened 30d" className="text-center text-xs">
                     {wo.reopenedWithin30d === "YES" ? (
                       <span className="rb-chip rb-chip-failed text-[0.625rem]">Reopened</span>
                     ) : (
@@ -132,7 +132,7 @@ export default async function EvidencePackPage({ params }: PageProps) {
           Citizen Complaints Associated ({pack.complaints.length})
         </h2>
         <div className="rb-table-wrap">
-          <table className="rb-data-table">
+          <table className="rb-data-table rb-stack w-full">
             <thead>
               <tr>
                 <th scope="col">Complaint ID</th>
@@ -146,14 +146,14 @@ export default async function EvidencePackPage({ params }: PageProps) {
             <tbody>
               {pack.complaints.slice(0, 20).map((c) => (
                 <tr key={c.id} className="hover:bg-[var(--sheet)] transition-colors">
-                  <td className="font-mono text-xs font-bold">{c.id}</td>
-                  <td className="text-xs text-[var(--mist)]">{c.receivedAt}</td>
-                  <td className="text-xs">{c.channel}</td>
-                  <td className="text-xs font-medium">{c.category}</td>
-                  <td className="text-xs">
+                  <td className="font-mono text-xs font-bold rb-full">{c.id}</td>
+                  <td data-label="Date" className="text-xs text-[var(--mist)]">{c.receivedAt}</td>
+                  <td data-label="Channel" className="text-xs">{c.channel}</td>
+                  <td data-label="Category" className="text-xs font-medium">{c.category}</td>
+                  <td data-label="Status" className="text-xs">
                     <span className="rb-chip rb-chip-neutral text-[0.625rem]">{c.status}</span>
                   </td>
-                  <td className="text-xs font-mono text-[var(--mist)]">{c.evidenceType}</td>
+                  <td data-label="Link Status" className="text-xs font-mono text-[var(--mist)]">{c.evidenceType}</td>
                 </tr>
               ))}
             </tbody>
