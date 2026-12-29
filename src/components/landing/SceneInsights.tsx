@@ -33,7 +33,7 @@ export function SceneInsights() {
             </div>
             <Link
               href="/accountability"
-              className="mt-8 inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase tracking-wider text-[#064E4B] hover:text-[#043937]"
+              className="mt-8 inline-flex min-h-[44px] items-center gap-1.5 text-xs font-mono font-semibold uppercase tracking-wider text-[#064E4B] hover:text-[#043937]"
             >
               <span>Inspect Audit Flags</span>
               <span aria-hidden="true">→</span>
@@ -55,7 +55,7 @@ export function SceneInsights() {
             </div>
             <Link
               href="/assistant"
-              className="mt-8 inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase tracking-wider text-[#DDF4F1] hover:text-white"
+              className="mt-8 inline-flex min-h-[44px] items-center gap-1.5 text-xs font-mono font-semibold uppercase tracking-wider text-[#DDF4F1] hover:text-white"
             >
               <span>Query Assistant</span>
               <span aria-hidden="true">→</span>
@@ -77,7 +77,7 @@ export function SceneInsights() {
             </div>
             <Link
               href="/spend-vs-need"
-              className="mt-8 inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase tracking-wider text-[#064E4B] hover:text-[#043937]"
+              className="mt-8 inline-flex min-h-[44px] items-center gap-1.5 text-xs font-mono font-semibold uppercase tracking-wider text-[#064E4B] hover:text-[#043937]"
             >
               <span>Explore Spend vs. Need</span>
               <span aria-hidden="true">→</span>

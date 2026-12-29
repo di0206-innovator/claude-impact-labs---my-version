@@ -229,11 +229,6 @@
   .rb-composer-compact {
     padding: 0.5rem 0.5rem 0.5rem 0.875rem;
   }
-
-  .rb-composer-compact .rb-composer-chip,
-  .rb-composer-compact .rb-composer-id {
-    height: 2rem;
-  }
 }
 
 .rb-chat-log a:focus-visible,

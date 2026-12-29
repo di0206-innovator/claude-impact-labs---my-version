@@ -26,7 +26,8 @@
 }
 
 .rb-sheet[data-view="list"] {
-  height: calc(100% - 7.75rem);
+  /* Starts below the floating search and filter row, so none of it sits under the sheet. */
+  height: calc(100% - 12rem);
 }
 
 .rb-preview-head {
@@ -83,6 +84,7 @@
 
 .rb-sheet-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 0.75rem;

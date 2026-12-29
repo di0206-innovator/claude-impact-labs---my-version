@@ -122,7 +122,7 @@ export default async function TrackPage({ searchParams }: PageProps) {
                   name="id"
                   defaultValue={id ?? ""}
                   placeholder="e.g. BMC25-000013"
-                  className="ux4g-input w-full py-2.5 px-3.5 text-sm rounded-lg border border-[var(--rule)] bg-[var(--canvas)] text-[var(--ink)] font-mono focus:border-[var(--teal-deep)] focus:bg-[var(--card)] transition-colors"
+                  className="ux4g-input w-full min-h-[44px] py-2.5 px-3.5 text-base sm:text-sm rounded-lg border border-[var(--rule)] bg-[var(--canvas)] text-[var(--ink)] font-mono focus:border-[var(--teal-deep)] focus:bg-[var(--card)] transition-colors"
                   required
                 />
               </div>

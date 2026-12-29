@@ -125,7 +125,7 @@ export function VerifyClientForm({
           type="text"
           defaultValue={initialComplaintId}
           placeholder="e.g. BMC25-000013"
-          className="ux4g-input w-full py-2.5 px-3.5 text-sm rounded-lg border border-[var(--rule)] bg-[var(--canvas)] font-mono text-[var(--ink)] focus:border-[var(--teal-deep)] focus:bg-[var(--card)] transition-colors"
+          className="ux4g-input w-full min-h-[44px] py-2.5 px-3.5 text-base sm:text-sm rounded-lg border border-[var(--rule)] bg-[var(--canvas)] font-mono text-[var(--ink)] focus:border-[var(--teal-deep)] focus:bg-[var(--card)] transition-colors"
           required
         />
       </div>
@@ -165,7 +165,7 @@ export function VerifyClientForm({
           name="notes"
           rows={3}
           placeholder="Describe current road condition, landmark, or lane location..."
-          className="ux4g-input w-full py-2.5 px-3 text-xs rounded-lg border border-[var(--rule)] bg-[var(--canvas)] text-[var(--ink)] focus:border-[var(--teal-deep)] focus:bg-[var(--card)] transition-colors"
+          className="ux4g-input w-full min-h-[88px] py-2.5 px-3 text-base sm:text-xs rounded-lg border border-[var(--rule)] bg-[var(--canvas)] text-[var(--ink)] focus:border-[var(--teal-deep)] focus:bg-[var(--card)] transition-colors"
         />
       </div>
 

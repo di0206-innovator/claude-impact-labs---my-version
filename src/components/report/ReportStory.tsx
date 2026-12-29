@@ -41,21 +41,17 @@ export function ReportStory({ report, location, place, history, connectedCount }
     <div className="min-w-0">
       <nav aria-label="Breadcrumb" className="mb-4 min-w-0">
         <ol className="m-0 flex min-w-0 list-none flex-wrap items-center gap-x-2 p-0">
-          <li>
+          <li className="flex items-baseline gap-2">
             <Link href="/map" className={LINK}>
               Map
             </Link>
+            <span aria-hidden="true" className="ux4g-text ux4g-text-neutral-tertiary">/</span>
           </li>
-          <li aria-hidden="true" className="ux4g-text ux4g-text-neutral-tertiary">
-            /
-          </li>
-          <li className="min-w-0">
+          <li className="flex min-w-0 items-baseline gap-2">
             <Link href={placeHref} className={`${LINK} min-w-0`}>
               <span className="break-words">{location.name}</span>
             </Link>
-          </li>
-          <li aria-hidden="true" className="ux4g-text ux4g-text-neutral-tertiary">
-            /
+            <span aria-hidden="true" className="ux4g-text ux4g-text-neutral-tertiary">/</span>
           </li>
           <li className="ux4g-text min-w-0 break-words" aria-current="page">
             {issue}

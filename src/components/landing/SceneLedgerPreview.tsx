@@ -37,7 +37,7 @@ export function SceneLedgerPreview({ wards }: SceneLedgerPreviewProps) {
 
           <Link
             href="/wards"
-            className="inline-flex items-center gap-2 rounded-full border border-[#064E4B]/20 bg-white px-5 py-2.5 text-xs font-semibold text-[#064E4B] shadow-sm hover:bg-[#064E4B] hover:text-white transition-all self-start md:self-auto"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#064E4B]/20 bg-white px-5 py-2.5 text-xs font-semibold text-[#064E4B] shadow-sm hover:bg-[#064E4B] hover:text-white transition-all self-start md:self-auto"
           >
             <span>View All 24 Wards</span>
             <span aria-hidden="true">→</span>
@@ -53,8 +53,8 @@ export function SceneLedgerPreview({ wards }: SceneLedgerPreviewProps) {
                   <th scope="col" className="py-3.5 px-4 sm:px-6 font-semibold">Ward</th>
                   <th scope="col" className="py-3.5 px-4 sm:px-6 font-semibold">Localities</th>
                   <th scope="col" className="py-3.5 px-4 sm:px-6 font-semibold text-right">Billed</th>
-                  <th scope="col" className="py-3.5 px-4 sm:px-6 font-semibold text-center">Flags</th>
-                  <th scope="col" className="py-3.5 px-4 sm:px-6 font-semibold text-right">30-Day Reopen</th>
+                  <th scope="col" className="hidden sm:table-cell py-3.5 px-4 sm:px-6 font-semibold text-center">Flags</th>
+                  <th scope="col" className="hidden sm:table-cell py-3.5 px-4 sm:px-6 font-semibold text-right">30-Day Reopen</th>
                   <th scope="col" className="py-3.5 px-4 sm:px-6 font-semibold text-right">Action</th>
                 </tr>
               </thead>
@@ -72,7 +72,7 @@ export function SceneLedgerPreview({ wards }: SceneLedgerPreviewProps) {
                     <td className="py-3.5 px-3 sm:px-6 font-mono text-right text-[#0B2625] font-semibold whitespace-nowrap">
                       {formatInrShort(ward.spentInr)}
                     </td>
-                    <td className="py-4 px-4 sm:px-6 text-center font-mono">
+                    <td className="hidden sm:table-cell py-4 px-4 sm:px-6 text-center font-mono">
                       {ward.flagCount > 0 ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-[#E85D4A]/10 px-2 py-0.5 text-xs font-semibold text-[#E85D4A]">
                           <span className="h-1.5 w-1.5 rounded-full bg-[#E85D4A]" />
@@ -84,13 +84,13 @@ export function SceneLedgerPreview({ wards }: SceneLedgerPreviewProps) {
                         </span>
                       )}
                     </td>
-                    <td className="py-4 px-4 sm:px-6 font-mono text-right text-[#4A6361]">
+                    <td className="hidden sm:table-cell py-4 px-4 sm:px-6 font-mono text-right text-[#4A6361]">
                       {pct(ward.reopenRate)}
                     </td>
                     <td className="py-4 px-4 sm:px-6 text-right">
                       <Link
                         href={`/wards/${wardSlug(ward.code)}`}
-                        className="font-medium text-[#064E4B] hover:text-[#043937] hover:underline"
+                        className="inline-flex min-h-[44px] items-center font-medium text-[#064E4B] hover:text-[#043937] hover:underline"
                       >
                         Inspect →
                       </Link>
