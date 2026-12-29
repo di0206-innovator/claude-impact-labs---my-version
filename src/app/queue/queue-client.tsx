@@ -1,16 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { ActionQueueItem } from "@/lib/passport/types";
 import { formatInr } from "@/lib/rupee/format";
-import {
-  CATEGORY_LABELS,
-  clearTriageOverrides,
-  exportTriageCsv,
-  loadTriageOverrides,
-  saveTriageOverrides,
-} from "@/lib/passport/triage";
+import { CATEGORY_LABELS, exportTriageCsv } from "@/lib/passport/triage";
+import { useTriageOverrides } from "@/lib/passport/triage-state";
 
 export type ActionQueueClientListProps = {
   initialItems: ActionQueueItem[];
@@ -18,11 +13,8 @@ export type ActionQueueClientListProps = {
 };
 
 export function ActionQueueClientList({ initialItems, scope = "all" }: ActionQueueClientListProps) {
-  const [statusOverrides, setStatusOverrides] = useState<Record<string, ActionQueueItem["status"]>>({});
-
-  useEffect(() => {
-    setStatusOverrides(loadTriageOverrides(scope));
-  }, [scope]);
+  const { overrides: statusOverrides, setStatus: toggleStatus, reset: handleReset, hasOverrides } =
+    useTriageOverrides(scope);
 
   const decoratedItems = useMemo(() => {
     return initialItems.map((item) => ({
@@ -30,19 +22,6 @@ export function ActionQueueClientList({ initialItems, scope = "all" }: ActionQue
       status: statusOverrides[item.id] ?? item.status,
     }));
   }, [initialItems, statusOverrides]);
-
-  const toggleStatus = (id: string, nextStatus: ActionQueueItem["status"]) => {
-    setStatusOverrides((prev) => {
-      const updated = { ...prev, [id]: nextStatus };
-      saveTriageOverrides(scope, updated);
-      return updated;
-    });
-  };
-
-  const handleReset = () => {
-    clearTriageOverrides(scope);
-    setStatusOverrides({});
-  };
 
   const handleExport = () => {
     exportTriageCsv(decoratedItems, `action-queue-triage-${scope}.csv`);
@@ -70,7 +49,7 @@ export function ActionQueueClientList({ initialItems, scope = "all" }: ActionQue
           >
             Export Triage CSV
           </button>
-          {Object.keys(statusOverrides).length > 0 && (
+          {hasOverrides && (
             <button
               type="button"
               onClick={handleReset}

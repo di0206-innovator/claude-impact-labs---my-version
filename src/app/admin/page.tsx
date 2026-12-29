@@ -1,14 +1,16 @@
 import { redirect } from "next/navigation";
 
 import { logout } from "@/app/admin/actions";
+import { DeskPager, DeskSearch } from "@/components/admin/DeskControls";
 import { ReportEditor } from "@/components/admin/ReportEditor";
 import { GovAlert } from "@/components/gov/GovAlert";
 import { GovButton } from "@/components/gov/GovButton";
 import { isAdminAuthed } from "@/lib/admin-auth";
-import { listAllReports, listNotesByReport } from "@/lib/queries";
+import { listDeskPage, listNotesByReport } from "@/lib/queries";
+import { parseDeskParams } from "@/lib/queries/desk-page";
 
 type AdminPageProps = {
-  searchParams: Promise<{ saved?: string; error?: string }>;
+  searchParams: Promise<{ saved?: string; error?: string; page?: string; q?: string }>;
 };
 
 export const metadata = {
@@ -20,10 +22,10 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
     redirect("/admin/login");
   }
 
-  const reports = await listAllReports();
+  const { saved, error, page, q } = await searchParams;
+  const request = parseDeskParams({ page, q });
+  const desk = await listDeskPage(request);
   const notes = await listNotesByReport();
-  const { saved, error } = await searchParams;
-  const countLabel = reports.length === 1 ? "report" : "reports";
 
   return (
     <div className="shell max-w-[60rem] min-w-0 py-8 sm:py-12">
@@ -44,13 +46,6 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
         </form>
       </div>
 
-      <p className="mt-8 flex flex-wrap items-baseline gap-2">
-        <span className="ux4g-heading-l-strong">{reports.length}</span>
-        <span className="ux4g-text ux4g-text-neutral-secondary">
-          {countLabel} on the desk
-        </span>
-      </p>
-
       {error ? (
         <GovAlert variant="error" className="mt-6">
           {error}
@@ -59,22 +54,37 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
 
       {saved ? (
         <GovAlert variant="info" className="mt-6">
-          Saved {saved}.
+          {`Saved ${saved}.`}
         </GovAlert>
       ) : null}
 
-      {reports.length === 0 ? (
+      <DeskSearch
+        query={desk.query}
+        total={desk.total}
+        page={desk.page}
+        pageCount={desk.pageCount}
+      />
+
+      {desk.items.length === 0 ? (
         <p className="ux4g-text ux4g-text-neutral-secondary mt-8">
-          No reports are stored yet.
+          {desk.query ? "No reports match that search." : "No reports are stored yet."}
         </p>
       ) : (
-        <ol className="mt-8 flex flex-col gap-6">
-          {reports.map((report) => (
-            <li key={report.id} className="min-w-0">
-              <ReportEditor report={report} notes={notes.get(report.id) ?? []} />
-            </li>
-          ))}
-        </ol>
+        <>
+          <ol className="mt-8 flex flex-col gap-6">
+            {desk.items.map((report) => (
+              <li key={report.id} className="min-w-0">
+                <ReportEditor
+                  report={report}
+                  notes={notes.get(report.id) ?? []}
+                  returnPage={desk.page}
+                  returnQuery={desk.query}
+                />
+              </li>
+            ))}
+          </ol>
+          <DeskPager desk={desk} />
+        </>
       )}
     </div>
   );

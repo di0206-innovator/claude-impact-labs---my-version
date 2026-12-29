@@ -13,13 +13,16 @@ export type DeskNote = {
 type ReportEditorProps = {
   report: ReportListItem;
   notes: DeskNote[];
+  /** The desk page and search this card is shown on, so a save returns to the same view. */
+  returnPage?: number;
+  returnQuery?: string;
 };
 
 function fieldId(reportId: string, name: string): string {
   return `${reportId}-${name}`;
 }
 
-export function ReportEditor({ report, notes }: ReportEditorProps) {
+export function ReportEditor({ report, notes, returnPage = 1, returnQuery = "" }: ReportEditorProps) {
   return (
     <article className="ux4g-card ux4g-card-solid ux4g-card-vertical min-w-0">
       <header className="ux4g-card-header flex flex-wrap items-start justify-between gap-3">
@@ -37,6 +40,8 @@ export function ReportEditor({ report, notes }: ReportEditorProps) {
       <div className="ux4g-card-body">
         <form action={updateReportAction} className="flex flex-col gap-4">
           <input type="hidden" name="id" value={report.id} />
+          <input type="hidden" name="page" value={String(returnPage)} />
+          <input type="hidden" name="q" value={returnQuery} />
 
           <p className="ux4g-text flex flex-wrap items-center gap-2">
             <span className="ux4g-heading-xs-strong">Noticed</span>

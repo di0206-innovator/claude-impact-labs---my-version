@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { isReportId } from "@/lib/id";
 import { mapInBatches } from "@/lib/queries/batch";
+import { paginateDesk, type DeskPage, type DeskRequest } from "@/lib/queries/desk-page";
 import { loadSharedCatalog } from "@/lib/queries/catalog";
 import { getRepository } from "@/lib/repo/context";
 import { toListItem, type RastabaazRepository } from "@/lib/repo/port";
@@ -61,6 +62,11 @@ export async function listMapPoints(
 export async function listAllReports(repo?: RastabaazRepository): Promise<ReportListItem[]> {
   const catalog = await loadSharedCatalog(repo);
   return [...catalog.reports].sort((a, b) => b.noticedAt.localeCompare(a.noticedAt));
+}
+
+/** One page of the desk, filtered by search text across all reports. */
+export async function listDeskPage(request: DeskRequest, repo?: RastabaazRepository): Promise<DeskPage> {
+  return paginateDesk(await listAllReports(repo), request);
 }
 
 export async function listNotesByReport(repo?: RastabaazRepository): Promise<Map<string, DeskNote[]>> {

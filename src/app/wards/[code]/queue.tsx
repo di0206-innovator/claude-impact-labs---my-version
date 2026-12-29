@@ -1,14 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { ActionQueueItem } from "@/lib/passport/types";
 import { formatInr } from "@/lib/rupee/format";
-import {
-  clearTriageOverrides,
-  exportTriageCsv,
-  loadTriageOverrides,
-  saveTriageOverrides,
-} from "@/lib/passport/triage";
+import { exportTriageCsv } from "@/lib/passport/triage";
+import { useTriageOverrides } from "@/lib/passport/triage-state";
 import { QueueItemCard } from "./queue-item-card";
 
 export type WardEngineerQueueProps = {
@@ -23,11 +19,8 @@ export function WardEngineerQueue({ wardCode, wardName, items, className = "" }:
   const [priorityFilter, setPriorityFilter] = useState<string>("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [statusOverrides, setStatusOverrides] = useState<Record<string, ActionQueueItem["status"]>>({});
-
-  useEffect(() => {
-    setStatusOverrides(loadTriageOverrides(wardCode));
-  }, [wardCode]);
+  const { overrides: statusOverrides, setStatus: toggleStatus, reset: handleReset, hasOverrides } =
+    useTriageOverrides(wardCode);
 
   const decoratedItems = useMemo(() => {
     return items.map((item) => ({
@@ -48,19 +41,6 @@ export function WardEngineerQueue({ wardCode, wardName, items, className = "" }:
   const criticalCount = decoratedItems.filter((i) => i.priority === "critical").length;
   const highCount = decoratedItems.filter((i) => i.priority === "high").length;
   const totalAtRisk = decoratedItems.reduce((sum, i) => sum + i.amountAtRiskInr, 0);
-
-  const toggleStatus = (id: string, nextStatus: ActionQueueItem["status"]) => {
-    setStatusOverrides((prev) => {
-      const updated = { ...prev, [id]: nextStatus };
-      saveTriageOverrides(wardCode, updated);
-      return updated;
-    });
-  };
-
-  const handleReset = () => {
-    clearTriageOverrides(wardCode);
-    setStatusOverrides({});
-  };
 
   const handleExport = () => {
     exportTriageCsv(decoratedItems, `ward-${wardCode}-triage.csv`);
@@ -156,7 +136,7 @@ export function WardEngineerQueue({ wardCode, wardName, items, className = "" }:
           >
             Export Triage CSV
           </button>
-          {Object.keys(statusOverrides).length > 0 && (
+          {hasOverrides && (
             <button
               type="button"
               onClick={handleReset}
