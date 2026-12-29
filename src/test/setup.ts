@@ -13,6 +13,34 @@ import { afterEach } from "vitest";
  */
 afterEach(cleanup);
 
+/**
+ * Node 25+ ships an experimental `localStorage` global that is `undefined`
+ * unless `--localstorage-file` is passed. Vitest copies Node's globals over
+ * jsdom's, so `window.localStorage` ends up undefined. Fall back to an
+ * in-memory Storage so persistence tests behave the same on every Node.
+ */
+if (typeof window.localStorage === "undefined") {
+  const store = new Map<string, string>();
+  const memoryStorage: Storage = {
+    get length() {
+      return store.size;
+    },
+    clear: () => store.clear(),
+    getItem: (key) => (store.has(key) ? (store.get(key) as string) : null),
+    key: (index) => Array.from(store.keys())[index] ?? null,
+    removeItem: (key) => {
+      store.delete(key);
+    },
+    setItem: (key, value) => {
+      store.set(String(key), String(value));
+    },
+  };
+  Object.defineProperty(window, "localStorage", {
+    value: memoryStorage,
+    configurable: true,
+  });
+}
+
 if (!window.matchMedia) {
   window.matchMedia = (query) => ({
     matches: false,
